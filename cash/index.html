@@ -1158,12 +1158,19 @@
             const [activeTab, setActiveTab] = useState('dashboard');
             const [isAppClosed, setIsAppClosed] = useState(false);
             const [isExiting, setIsExiting] = useState(false);
-            const [syncStatus, setSyncStatus] = useState('idle'); // 'idle' | 'saving' | 'saved' | 'error'
+            const [autoSyncEnabled, setAutoSyncEnabled] = useState(true);
+            const [syncStatus, setSyncStatus] = useState('idle'); // 'idle' | 'loading' | 'saving' | 'saved' | 'error'
             const [syncErrorMsg, setSyncErrorMsg] = useState('');
             const [lastSyncedAt, setLastSyncedAt] = useState('');
             const [showScriptModal, setShowScriptModal] = useState(false);
             const [scriptCopied, setScriptCopied] = useState(false);
-            const isFirstRender = useRef(true);
+            const isInitialSyncDoneRef = useRef(false);
+            const skipNextAutoSaveRef = useRef(false);
+            const isSyncingRef = useRef(false);
+            const saveTimerRef = useRef(null);
+            const lastKnownSavedAtRef = useRef((() => {
+                try { return localStorage.getItem('mm_saved_at') || ''; } catch { return ''; }
+            })());
 
             // 데이터 상태 (로컬 스토리지 연동 + 배열 유효성 검사)
             const [users, setUsers] = useState(() => {
@@ -1186,6 +1193,12 @@
                 }
             });
 
+            const latestDataRef = useRef({ users, transactions });
+            useEffect(() => {
+                latestDataRef.current = { users, transactions };
+            }, [users, transactions]);
+
+            // 로컬 스토리지 자동 저장
             useEffect(() => {
                 try { localStorage.setItem('mm_users', JSON.stringify(users)); } catch {}
             }, [users]);
@@ -1194,119 +1207,54 @@
                 try { localStorage.setItem('mm_transactions', JSON.stringify(transactions)); } catch {}
             }, [transactions]);
 
+            // UI 및 폼 상태
+            const [showPreview, setShowPreview] = useState(false);
+            const printContentRef = useRef(null);
             const fileInputRef = useRef(null);
             const excelInputRef = useRef(null);
-            const printContentRef = useRef(null);
-
-            // 엑셀 분석·업로드 미리보기 모달 상태
             const [excelImportModal, setExcelImportModal] = useState(null);
 
-            // 다이얼로그 상태
             const [dialogConfig, setDialogConfig] = useState({
-                isOpen: false, type: 'alert', title: '', message: '', onConfirmCallback: null
+                isOpen: false,
+                type: 'alert',
+                title: '',
+                message: '',
+                onConfirmCallback: null
             });
 
-            // 이용자 입력 및 수정 모달 상태 (이름 + 그룹)
+            // 이용자 입력 및 수정 상태
             const [newUserName, setNewUserName] = useState('');
             const [newUserGroup, setNewUserGroup] = useState('');
             const [editingUser, setEditingUser] = useState(null);
 
-            // 거래 입력 상태
+            // 거래 입력 / 인라인 수정 상태
             const [transDate, setTransDate] = useState(formatLocalDate(new Date()));
             const [transDesc, setTransDesc] = useState('');
             const [transAmount, setTransAmount] = useState('');
-            const [transMethod, setTransMethod] = useState('bank'); // 'bank' | 'cash'
+            const [transMethod, setTransMethod] = useState('bank');
             const [selectedUsers, setSelectedUsers] = useState([]);
-            const [inlineEditId, setInlineEditId] = useState(null); // 수입/지출 탭 우측 목록 선택 수정 ID
-            const [listSearch, setListSearch] = useState(''); // 우측 목록 검색어
+            const [inlineEditId, setInlineEditId] = useState(null);
+            const [listSearch, setListSearch] = useState('');
 
-            // 조회 / 인쇄 상태 (연도 + 1월~12월 체크 방식)
-            const [reportMode, setReportMode] = useState('all'); // 'all' | 'user'
-            const [filterUser, setFilterUser] = useState('');
-            const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
-            const [selectedMonths, setSelectedMonths] = useState(() => [new Date().getMonth() + 1]); // [1..12]
-            const [checkedIds, setCheckedIds] = useState([]);
-            const [showPreview, setShowPreview] = useState(false);
+            // 조회 탭 모달 수정 상태
             const [isEditModalOpen, setIsEditModalOpen] = useState(false);
             const [editingItem, setEditingItem] = useState(null);
 
-            // 월 체크 토글 (1월~12월)
-            const toggleMonthCheck = (monthNum) => {
-                setSelectedMonths(prev => {
-                    const next = prev.includes(monthNum)
-                        ? prev.filter(m => m !== monthNum)
-                        : [...prev, monthNum].sort((a, b) => a - b);
-                    return next;
-                });
-                setCheckedIds([]);
-            };
+            // 조회 / 인쇄 필터 상태 (연도 + 1월~12월 체크)
+            const [reportMode, setReportMode] = useState('all'); // 'all' | 'user'
+            const [filterUser, setFilterUser] = useState('all');
+            const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
+            const [selectedMonths, setSelectedMonths] = useState(() => [new Date().getMonth() + 1]);
+            const [checkedIds, setCheckedIds] = useState([]);
 
-            const selectAllMonths = () => {
-                setSelectedMonths([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-                setCheckedIds([]);
-            };
-
-            const clearAllMonths = () => {
-                setSelectedMonths([]);
-                setCheckedIds([]);
-            };
-
-            const selectCurrentMonth = () => {
+            // --- 구글 시트 (cash 시트) 자동 저장 및 양방향 동기화 ---
+            const formatNowTime = () => {
                 const now = new Date();
-                setSelectedYear(now.getFullYear());
-                setSelectedMonths([now.getMonth() + 1]);
-                setCheckedIds([]);
+                return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
             };
 
-            // 다이얼로그 헬퍼 (누락되었던 showAlert 복구)
-            const showAlert = (message) => {
-                setDialogConfig({
-                    isOpen: true,
-                    type: 'alert',
-                    title: '알림',
-                    message,
-                    onConfirmCallback: () => setDialogConfig(prev => ({ ...prev, isOpen: false }))
-                });
-            };
-
-            const showConfirm = (message, onConfirm) => {
-                setDialogConfig({
-                    isOpen: true,
-                    type: 'confirm',
-                    title: '확인',
-                    message,
-                    onConfirmCallback: () => {
-                        onConfirm();
-                        setDialogConfig(prev => ({ ...prev, isOpen: false }));
-                    }
-                });
-            };
-
-            // --- 포맷 및 이용자 정보 헬퍼 ---
-            const formatCurrency = (amt) => new Intl.NumberFormat('ko-KR', { style: 'currency', currency: 'KRW' }).format(amt || 0);
-
-            const getUserObj = (id) => users.find(u => u.id === id);
-
-            const getUserName = (id) => {
-                const u = getUserObj(id);
-                return u ? u.name : '삭제된 이용자';
-            };
-
-            const getUserDisplay = (id) => {
-                const u = getUserObj(id);
-                if (!u) return '삭제된 이용자';
-                return u.group ? `${u.name} (${u.group})` : u.name;
-            };
-
-            const getInvolvedSummary = (ids) => {
-                if (!Array.isArray(ids) || ids.length === 0) return '0명';
-                const names = ids.map(uid => getUserName(uid));
-                if (names.length <= 3) return `${names.join(', ')} (${names.length}명)`;
-                return `${names.slice(0, 2).join(', ')} 외 ${names.length - 2}명 (총 ${names.length}명)`;
-            };
-
-            // --- 구글 시트 (cash 시트) 자동 저장 및 수동 저장 ---
             const saveToGoogleSheets = async (currentUsers = users, currentTx = transactions, showNotice = false) => {
+                isSyncingRef.current = true;
                 setSyncStatus('saving');
                 setSyncErrorMsg('');
                 try {
@@ -1342,8 +1290,9 @@
                         throw new Error(parsedResult.message || '구글 시트 저장 중 스크립트 오류가 발생했습니다.');
                     }
 
-                    const now = new Date();
-                    const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                    lastKnownSavedAtRef.current = nowIso;
+                    try { localStorage.setItem('mm_saved_at', nowIso); } catch {}
+                    const timeLabel = formatNowTime();
                     setLastSyncedAt(timeLabel);
                     setSyncStatus('saved');
                     if (showNotice) {
@@ -1359,12 +1308,81 @@
                         showAlert(`구글 시트 저장 실패\n\n${msg}`);
                     }
                     return false;
+                } finally {
+                    isSyncingRef.current = false;
                 }
             };
 
-            // 구글 시트(cash)에서 저장된 데이터 불러오기
+            // 구글 시트(cash) 자동 동기화 조회 (시작 시 / 주기적 / 창 복귀 시)
+            const syncFromGoogleSheets = async ({ isStartup = false } = {}) => {
+                if (isSyncingRef.current || saveTimerRef.current) return;
+                isSyncingRef.current = true;
+                if (isStartup) setSyncStatus('loading');
+                try {
+                    const url = `${GOOGLE_SCRIPT_URL}?sheet=${encodeURIComponent(GOOGLE_SHEET_NAME)}&t=${Date.now()}`;
+                    const response = await fetch(url, { method: 'GET', redirect: 'follow' });
+                    const text = await response.text();
+                    let parsed = null;
+                    try {
+                        parsed = JSON.parse(text);
+                    } catch {
+                        throw new Error("시트 응답을 읽을 수 없습니다. Apps Script 배포 상태를 확인해주세요.");
+                    }
+                    if (parsed && parsed.status === 'error') {
+                        throw new Error(parsed.message || '동기화 오류');
+                    }
+
+                    const loadedUsers = Array.isArray(parsed.users) ? parsed.users : [];
+                    const rawLoadedTx = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+                    const loadedTx = rawLoadedTx.filter(t => t && !isInvalidDescription(t.description));
+                    const remoteSavedAt = parsed.savedAt || '';
+                    const localSavedAt = lastKnownSavedAtRef.current;
+                    const localUsers = latestDataRef.current.users;
+                    const localTx = latestDataRef.current.transactions;
+                    const hasRemoteData = loadedUsers.length > 0 || loadedTx.length > 0;
+                    const hasLocalData = localUsers.length > 0 || localTx.length > 0;
+
+                    if (hasRemoteData) {
+                        const isRemoteNewer = Boolean(remoteSavedAt && (!localSavedAt || remoteSavedAt > localSavedAt));
+                        const shouldApplyRemote = isStartup
+                            ? (!hasLocalData || isRemoteNewer || (!localSavedAt && !remoteSavedAt))
+                            : isRemoteNewer;
+
+                        if (shouldApplyRemote) {
+                            skipNextAutoSaveRef.current = true;
+                            setUsers(loadedUsers);
+                            setTransactions(loadedTx);
+                            if (remoteSavedAt) {
+                                lastKnownSavedAtRef.current = remoteSavedAt;
+                                try { localStorage.setItem('mm_saved_at', remoteSavedAt); } catch {}
+                            }
+                        }
+                    } else if (isStartup && hasLocalData) {
+                        // 시트가 비어있고 로컬에 데이터가 있으면 초기 업로드 예약
+                        isSyncingRef.current = false;
+                        isInitialSyncDoneRef.current = true;
+                        await saveToGoogleSheets(localUsers, localTx, false);
+                        return;
+                    }
+
+                    setLastSyncedAt(formatNowTime());
+                    setSyncStatus('saved');
+                    setSyncErrorMsg('');
+                } catch (err) {
+                    console.error('Google Sheets auto-sync error:', err);
+                    if (isStartup) {
+                        setSyncErrorMsg(err && err.message ? err.message : '자동 동기화 실패');
+                        setSyncStatus('error');
+                    }
+                } finally {
+                    isSyncingRef.current = false;
+                    if (isStartup) isInitialSyncDoneRef.current = true;
+                }
+            };
+
+            // 구글 시트(cash)에서 저장된 데이터 수동 불러오기
             const loadFromGoogleSheets = async () => {
-                setSyncStatus('saving');
+                setSyncStatus('loading');
                 setSyncErrorMsg('');
                 try {
                     const url = `${GOOGLE_SCRIPT_URL}?sheet=${encodeURIComponent(GOOGLE_SHEET_NAME)}&t=${Date.now()}`;
@@ -1382,7 +1400,9 @@
                     const loadedUsers = Array.isArray(parsed.users) ? parsed.users : [];
                     const rawLoadedTx = Array.isArray(parsed.transactions) ? parsed.transactions : [];
                     const loadedTx = rawLoadedTx.filter(t => t && !isInvalidDescription(t.description));
+                    const remoteSavedAt = parsed.savedAt || '';
                     const removedInvalidCount = rawLoadedTx.length - loadedTx.length;
+                    setLastSyncedAt(formatNowTime());
                     setSyncStatus('saved');
 
                     showConfirm(
@@ -1390,8 +1410,13 @@
                         (removedInvalidCount > 0 ? `, 내역 없음/숫자만 ${removedInvalidCount}건 자동 제외` : '') +
                         `)\n\n현재 화면 데이터에 불러오시겠습니까?`,
                         () => {
+                            skipNextAutoSaveRef.current = true;
                             setUsers(loadedUsers);
                             setTransactions(loadedTx);
+                            if (remoteSavedAt) {
+                                lastKnownSavedAtRef.current = remoteSavedAt;
+                                try { localStorage.setItem('mm_saved_at', remoteSavedAt); } catch {}
+                            }
                             showAlert('구글 시트 데이터를 성공적으로 불러왔습니다.');
                         }
                     );
@@ -1421,55 +1446,132 @@
                 document.body.removeChild(textarea);
             };
 
-            // 데이터 변경 시 1초 디바운스 자동 저장
+            // 1) 앱 시작 시 구글 시트(cash) 자동 불러오기 동기화
             useEffect(() => {
-                if (isFirstRender.current) {
-                    isFirstRender.current = false;
+                syncFromGoogleSheets({ isStartup: true });
+            }, []);
+
+            // 2) 데이터 변경 시 1.2초 디바운스 자동 저장 (원격 불러오기 직후 중복 저장 방지)
+            useEffect(() => {
+                if (!isInitialSyncDoneRef.current) return;
+                if (skipNextAutoSaveRef.current) {
+                    skipNextAutoSaveRef.current = false;
                     return;
                 }
-                const timer = setTimeout(() => {
+                if (!autoSyncEnabled) return;
+
+                if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+                saveTimerRef.current = setTimeout(() => {
+                    saveTimerRef.current = null;
                     saveToGoogleSheets(users, transactions, false);
-                }, 1000);
-                return () => clearTimeout(timer);
-            }, [users, transactions]);
+                }, 1200);
 
-            // --- 탭 및 폼 초기화 ---
-            const resetForm = () => {
-                setTransDesc('');
-                setTransAmount('');
-                setSelectedUsers([]);
-                setInlineEditId(null);
-            };
-
-            const handleTabChange = (tabId) => {
-                setActiveTab(tabId);
-                resetForm();
-                setListSearch('');
-                setShowPreview(false);
-                setCheckedIds([]);
-            };
-
-            const handleReportModeChange = (mode) => {
-                setReportMode(mode);
-                setCheckedIds([]);
-                if (mode === 'user') {
-                    if ((!filterUser || !users.some(u => u.id === filterUser)) && users.length > 0) {
-                        setFilterUser(users[0].id);
+                return () => {
+                    if (saveTimerRef.current) {
+                        clearTimeout(saveTimerRef.current);
+                        saveTimerRef.current = null;
                     }
+                };
+            }, [users, transactions, autoSyncEnabled]);
+
+            // 3) 30초 주기 및 브라우저 창 복귀 시 자동 동기화
+            useEffect(() => {
+                if (!autoSyncEnabled) return;
+
+                const intervalId = setInterval(() => {
+                    if (document.visibilityState === 'visible') {
+                        syncFromGoogleSheets({ isStartup: false });
+                    }
+                }, 30000);
+
+                const handleVisibilityOrFocus = () => {
+                    if (document.visibilityState === 'visible') {
+                        syncFromGoogleSheets({ isStartup: false });
+                    }
+                };
+
+                window.addEventListener('focus', handleVisibilityOrFocus);
+                document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+                return () => {
+                    clearInterval(intervalId);
+                    window.removeEventListener('focus', handleVisibilityOrFocus);
+                    document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+                };
+            }, [autoSyncEnabled]);
+
+            // --- 공통 알림/확인 다이얼로그 ---
+            const showAlert = (message) => {
+                setDialogConfig({
+                    isOpen: true,
+                    type: 'alert',
+                    title: '알림',
+                    message,
+                    onConfirmCallback: () => setDialogConfig(prev => ({ ...prev, isOpen: false }))
+                });
+            };
+
+            const showConfirm = (message, onConfirm) => {
+                setDialogConfig({
+                    isOpen: true,
+                    type: 'confirm',
+                    title: '확인',
+                    message,
+                    onConfirmCallback: () => {
+                        setDialogConfig(prev => ({ ...prev, isOpen: false }));
+                        if (onConfirm) onConfirm();
+                    }
+                });
+            };
+
+            // --- 포맷 및 조회 헬퍼 ---
+            const formatCurrency = (amount) => {
+                const num = Number(amount) || 0;
+                return new Intl.NumberFormat('ko-KR').format(num) + '원';
+            };
+
+            const getUserDisplay = (id) => {
+                const u = users.find(user => user.id === id);
+                if (!u) return '삭제된 이용자';
+                return u.group ? `${u.name} (${u.group})` : u.name;
+            };
+
+            const getInvolvedSummary = (ids = []) => {
+                if (!Array.isArray(ids) || ids.length === 0) return '없음';
+                const names = ids.map(id => {
+                    const u = users.find(user => user.id === id);
+                    return u ? u.name : '삭제됨';
+                });
+                if (names.length <= 3) return `${names.join(', ')} (${names.length}명)`;
+                return `${names.slice(0, 3).join(', ')} 외 ${names.length - 3}명`;
+            };
+
+            const uniqueGroups = useMemo(() => {
+                const set = new Set();
+                users.forEach(u => {
+                    if (u.group && u.group.trim()) set.add(u.group.trim());
+                });
+                return Array.from(set);
+            }, [users]);
+
+            // --- 전체화면 / JSON 백업·복구 / 종료 ---
+            const toggleFullScreen = () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else {
+                    document.exitFullscreen().catch(() => {});
                 }
             };
 
-            // --- 백업 / 복구 / 전체화면 / 종료 ---
             const handleBackup = (isAuto = false) => {
                 const now = new Date();
-                const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                const dateStr = formatLocalDate(now);
                 const timeStr = `${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}-${String(now.getSeconds()).padStart(2, '0')}`;
-                const filename = `동광복지재단_${isAuto ? '자동백업' : '백업'}_${dateStr}_${timeStr}.json`;
+                const prefix = isAuto ? '자동백업' : '백업';
+                const filename = `동광복지재단_${prefix}_${dateStr}_${timeStr}.json`;
 
-                const blob = new Blob(
-                    [JSON.stringify({ users, transactions, exportDate: now.toISOString() }, null, 2)],
-                    { type: 'application/json' }
-                );
+                const data = { users, transactions, exportDate: now.toISOString() };
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = url;
@@ -1477,9 +1579,24 @@
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                URL.revokeObjectURL(url);
 
-                if (!isAuto) showAlert('백업 파일이 생성되었습니다.\n다운로드 폴더를 확인해주세요.');
+                if (!isAuto) showAlert('JSON 백업 파일이 다운로드 폴더에 저장되었습니다.');
+            };
+
+            const handleExit = () => {
+                showConfirm('프로그램을 종료하시겠습니까?\n종료 전 구글 시트 저장 및 자동 백업이 진행됩니다.', async () => {
+                    setIsExiting(true);
+                    try {
+                        await saveToGoogleSheets(users, transactions, false);
+                    } catch {}
+                    handleBackup(true);
+                    setIsExiting(false);
+                    setIsAppClosed(true);
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                });
             };
 
             const handleRestoreClick = () => {
@@ -1487,77 +1604,72 @@
             };
 
             const handleRestore = (e) => {
-                const file = e.target.files[0];
+                const file = e.target.files && e.target.files[0];
                 if (!file) return;
                 const reader = new FileReader();
-                reader.onload = (ev) => {
+                reader.onload = (event) => {
                     try {
-                        const parsed = JSON.parse(ev.target.result);
+                        const parsed = JSON.parse(event.target.result);
                         if (Array.isArray(parsed.users) && Array.isArray(parsed.transactions)) {
                             const cleanedTx = parsed.transactions.filter(t => t && !isInvalidDescription(t.description));
-                            showConfirm('데이터를 복구하시겠습니까?\n현재 데이터는 모두 삭제되고 백업본으로 대체됩니다.', () => {
-                                setUsers(parsed.users);
-                                setTransactions(cleanedTx);
-                                showAlert('데이터 복구가 완료되었습니다.');
-                            });
+                            const removedCount = parsed.transactions.length - cleanedTx.length;
+                            showConfirm(
+                                `백업 파일을 복구하시겠습니까?\n(이용자 ${parsed.users.length}명, 거래 ${cleanedTx.length}건` +
+                                (removedCount > 0 ? `, 내역 없음·숫자만 ${removedCount}건 제외` : '') +
+                                `)\n\n현재 화면 데이터는 백업본으로 대체됩니다.`,
+                                () => {
+                                    setUsers(parsed.users);
+                                    setTransactions(cleanedTx);
+                                    showAlert('백업 데이터 복구가 완료되었습니다.');
+                                }
+                            );
                         } else {
-                            showAlert('올바르지 않은 백업 파일 형식입니다.');
+                            showAlert('올바른 백업 파일 형식이 아닙니다.');
                         }
                     } catch {
-                        showAlert('파일을 읽는 중 오류가 발생했습니다.');
+                        showAlert('백업 파일을 읽는 중 오류가 발생했습니다.');
                     }
                 };
                 reader.readAsText(file);
                 e.target.value = '';
             };
 
-            // --- 엑셀(.xls / .xlsx) 분석 업로드 & 역방향 다운로드 ---
+            // --- 엑셀 업로드 / 다운로드 ---
             const handleExcelUploadClick = () => {
-                if (!window.XLSX) {
-                    showAlert('엑셀 처리 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
-                    return;
-                }
                 if (excelInputRef.current) excelInputRef.current.click();
             };
 
             const handleExcelFileChange = (e) => {
-                const file = e.target.files[0];
+                const file = e.target.files && e.target.files[0];
                 if (!file) return;
                 if (!window.XLSX) {
-                    showAlert('엑셀 라이브러리가 준비되지 않았습니다.');
+                    showAlert('엑셀 분석 라이브러리가 아직 로드되지 않았습니다. 잠시 후 다시 시도해주세요.');
                     e.target.value = '';
                     return;
                 }
                 const reader = new FileReader();
-                reader.onload = (ev) => {
+                reader.onload = (event) => {
                     try {
-                        const data = new Uint8Array(ev.target.result);
-                        const workbook = window.XLSX.read(data, { type: 'array' });
-                        const analyzed = analyzeExcelWorkbook(workbook, file.name);
-
-                        if (analyzed.items.length === 0 && !analyzed.initialCarryOver) {
-                            showAlert('엑셀 파일에서 날짜·내역·금액이 포함된 출납 내역을 찾지 못했습니다.\n시트 헤더(일자/적요/수입/지출)가 있는지 확인해주세요.');
+                        const data = new Uint8Array(event.target.result);
+                        const workbook = window.XLSX.read(data, { type: 'array', cellDates: false });
+                        const analysis = analyzeExcelWorkbook(workbook, file.name);
+                        if (analysis.items.length === 0 && !analysis.initialCarryOver) {
+                            showAlert('엑셀 파일에서 가져올 수 있는 거래 내역을 찾지 못했습니다.\n(일자·내역·수입/지출 열이 있는지 확인해주세요.)');
                             return;
                         }
-
-                        // 기존 이용자 중 이름이 일치하는 이용자 자동 매칭
-                        const matchedUser = users.find(u => u.name === analyzed.detectedUserName);
-                        const hasBankData = analyzed.items.some(i => i.method === 'bank') || Boolean(analyzed.initialCarryOver && analyzed.initialCarryOver.bank !== 0);
-                        const hasCashData = analyzed.items.some(i => i.method === 'cash') || Boolean(analyzed.initialCarryOver && analyzed.initialCarryOver.cash !== 0);
-
                         setExcelImportModal({
-                            ...analyzed,
-                            targetUserName: analyzed.detectedUserName || (matchedUser ? matchedUser.name : ''),
-                            targetUserGroup: analyzed.detectedGroup || (matchedUser ? (matchedUser.group || '') : ''),
-                            baseYear: analyzed.detectedYear || new Date().getFullYear(),
-                            importBank: hasBankData,
-                            importCash: hasCashData,
-                            includeCarryOver: Boolean(analyzed.initialCarryOver),
+                            ...analysis,
+                            targetUserName: analysis.detectedUserName || '',
+                            targetUserGroup: analysis.detectedGroup || '',
+                            baseYear: String(analysis.detectedYear || new Date().getFullYear()),
+                            importBank: true,
+                            importCash: true,
+                            includeCarryOver: Boolean(analysis.initialCarryOver),
                             skipDuplicates: true
                         });
                     } catch (err) {
                         console.error('Excel parse error:', err);
-                        showAlert('엑셀 파일을 분석하는 중 오류가 발생했습니다.\n올바른 .xls / .xlsx 파일인지 확인해주세요.');
+                        showAlert('엑셀 파일을 분석하는 중 오류가 발생했습니다.');
                     }
                 };
                 reader.readAsArrayBuffer(file);
@@ -1566,113 +1678,118 @@
 
             const confirmExcelImport = () => {
                 if (!excelImportModal) return;
-                const finalName = (excelImportModal.targetUserName || '').trim();
-                const finalGroup = (excelImportModal.targetUserGroup || '').trim();
-                if (!finalName) {
+                const nameTrimmed = (excelImportModal.targetUserName || '').trim();
+                const groupTrimmed = (excelImportModal.targetUserGroup || '').trim();
+                if (!nameTrimmed) {
                     showAlert('반영할 이용자 이름을 입력해주세요.');
                     return;
                 }
                 if (!excelImportModal.importBank && !excelImportModal.importCash) {
-                    showAlert('업로드할 구분(통장 또는 현금)을 최소 1개 이상 선택해주세요.');
+                    showAlert('통장 또는 현금 중 최소 1개 이상 선택해주세요.');
                     return;
                 }
 
-                // 기존 이용자 찾기 또는 신규 등록
-                let targetUser = users.find(u => u.name === finalName);
-                let updatedUsers = users;
+                let targetUser = users.find(u => u.name === nameTrimmed);
+                let updatedUsers = [...users];
                 if (!targetUser) {
-                    if (users.length >= 30) {
-                        showAlert('이용자는 최대 30명까지만 등록 가능합니다.');
+                    if (updatedUsers.length >= 30) {
+                        showAlert('이용자는 최대 30명까지 등록 가능합니다.');
                         return;
                     }
                     targetUser = {
                         id: String(Date.now()),
-                        name: finalName,
-                        group: finalGroup
+                        name: nameTrimmed,
+                        group: groupTrimmed
                     };
-                    updatedUsers = [...users, targetUser];
-                    setUsers(updatedUsers);
-                } else if (finalGroup && !targetUser.group) {
-                    updatedUsers = users.map(u => u.id === targetUser.id ? { ...u, group: finalGroup } : u);
-                    setUsers(updatedUsers);
+                    updatedUsers.push(targetUser);
+                } else if (groupTrimmed && !targetUser.group) {
+                    updatedUsers = updatedUsers.map(u => u.id === targetUser.id ? { ...u, group: groupTrimmed } : u);
                 }
 
-                const newTxList = [];
-                let baseId = Date.now();
-                let skippedCount = 0;
-                let uploadedBankCount = 0;
-                let uploadedCashCount = 0;
+                const existingKeys = new Set(
+                    transactions.map(t => {
+                        const uid = t.type === 'income' ? t.userId : (t.involvedUserIds || []).join(',');
+                        return `${t.date}|${t.type}|${t.method || 'bank'}|${t.description}|${t.amount}|${uid}`;
+                    })
+                );
 
-                const isDuplicate = (date, type, method, desc, amount) => {
-                    if (!excelImportModal.skipDuplicates) return false;
-                    return transactions.some(t =>
-                        t.date === date &&
-                        t.type === type &&
-                        (t.method || 'bank') === method &&
-                        (t.description || '').trim() === desc.trim() &&
-                        (type === 'income'
-                            ? (t.userId === targetUser.id && t.amount === amount)
-                            : ((t.involvedUserIds || []).length === 1 && t.involvedUserIds[0] === targetUser.id && t.totalAmount === amount))
-                    );
-                };
+                const newEntries = [];
+                let skippedDup = 0;
+                const baseId = Date.now();
+                let idxCounter = 0;
 
-                // 최초 전월/전기 이월금 반영 옵션 (통장/현금 선택 여부에 따라 분리 반영)
+                // 기초 이월 잔액 반영 (해당 월 전월 말일 기준 수입으로 기록하여 1일 전월 이월에 자동 반영)
                 if (excelImportModal.includeCarryOver && excelImportModal.initialCarryOver) {
-                    const co = excelImportModal.initialCarryOver;
-                    if (excelImportModal.importBank && co.bank > 0 && !isDuplicate(co.date, 'income', 'bank', '전기 이월(엑셀)', co.bank)) {
-                        newTxList.push({
-                            id: baseId++,
-                            date: co.date,
-                            type: 'income',
-                            method: 'bank',
-                            description: '전기 이월(엑셀)',
-                            amount: co.bank,
-                            userId: targetUser.id,
-                            involvedCount: 1,
-                            totalAmount: co.bank
-                        });
-                        uploadedBankCount += 1;
+                    const carry = excelImportModal.initialCarryOver;
+                    const carryYm = (carry.date || `${selectedYear}-01-01`).slice(0, 7);
+                    const carryDate = getPrevMonthLastDay(carryYm);
+
+                    if (excelImportModal.importBank && carry.bank > 0) {
+                        const desc = '기초 이월 (통장)';
+                        const key = `${carryDate}|income|bank|${desc}|${carry.bank}|${targetUser.id}`;
+                        if (!excelImportModal.skipDuplicates || !existingKeys.has(key)) {
+                            newEntries.push({
+                                id: baseId + (++idxCounter),
+                                date: carryDate,
+                                type: 'income',
+                                method: 'bank',
+                                description: desc,
+                                amount: carry.bank,
+                                totalAmount: carry.bank,
+                                userId: targetUser.id,
+                                involvedCount: 1
+                            });
+                            existingKeys.add(key);
+                        }
                     }
-                    if (excelImportModal.importCash && co.cash > 0 && !isDuplicate(co.date, 'income', 'cash', '전기 이월(엑셀)', co.cash)) {
-                        newTxList.push({
-                            id: baseId++,
-                            date: co.date,
-                            type: 'income',
-                            method: 'cash',
-                            description: '전기 이월(엑셀)',
-                            amount: co.cash,
-                            userId: targetUser.id,
-                            involvedCount: 1,
-                            totalAmount: co.cash
-                        });
-                        uploadedCashCount += 1;
+                    if (excelImportModal.importCash && carry.cash > 0) {
+                        const desc = '기초 이월 (현금)';
+                        const key = `${carryDate}|income|cash|${desc}|${carry.cash}|${targetUser.id}`;
+                        if (!excelImportModal.skipDuplicates || !existingKeys.has(key)) {
+                            newEntries.push({
+                                id: baseId + (++idxCounter),
+                                date: carryDate,
+                                type: 'income',
+                                method: 'cash',
+                                description: desc,
+                                amount: carry.cash,
+                                totalAmount: carry.cash,
+                                userId: targetUser.id,
+                                involvedCount: 1
+                            });
+                            existingKeys.add(key);
+                        }
                     }
                 }
 
-                // 분석된 거래 내역 변환 (통장/현금 선택 여부에 따라 분리 반영)
+                // 선택된 통장/현금 거래 내역 반영
                 excelImportModal.items.forEach(item => {
                     if (item.method === 'bank' && !excelImportModal.importBank) return;
                     if (item.method === 'cash' && !excelImportModal.importCash) return;
+                    if (isInvalidDescription(item.description)) return;
 
-                    if (isDuplicate(item.date, item.type, item.method, item.description, item.amount)) {
-                        skippedCount += 1;
+                    const key = `${item.date}|${item.type}|${item.method}|${item.description}|${item.amount}|${targetUser.id}`;
+                    if (excelImportModal.skipDuplicates && existingKeys.has(key)) {
+                        skippedDup++;
                         return;
                     }
+                    existingKeys.add(key);
+
                     if (item.type === 'income') {
-                        newTxList.push({
-                            id: baseId++,
+                        newEntries.push({
+                            id: baseId + (++idxCounter),
                             date: item.date,
                             type: 'income',
                             method: item.method,
                             description: item.description,
                             amount: item.amount,
+                            totalAmount: item.amount,
                             userId: targetUser.id,
-                            involvedCount: 1,
-                            totalAmount: item.amount
+                            involvedCount: 1
                         });
                     } else {
-                        newTxList.push({
-                            id: baseId++,
+                        newEntries.push({
+                            id: baseId + (++idxCounter),
                             date: item.date,
                             type: 'expense',
                             method: item.method,
@@ -1683,467 +1800,111 @@
                             involvedCount: 1
                         });
                     }
-                    if (item.method === 'bank') uploadedBankCount += 1;
-                    else uploadedCashCount += 1;
                 });
 
-                if (newTxList.length === 0) {
-                    setExcelImportModal(null);
-                    showAlert(`새로 추가할 내역이 없습니다.${skippedCount > 0 ? ` (중복 건너뜀: ${skippedCount}건)` : ''}`);
-                    return;
+                setUsers(updatedUsers);
+                if (newEntries.length > 0) {
+                    setTransactions(prev => [...newEntries, ...prev]);
                 }
 
-                setTransactions(prev => [...newTxList, ...prev]);
+                // 업로드된 이용자 및 연도·월로 자동 전환
+                const importedDates = newEntries.map(e => e.date).filter(Boolean).sort();
+                if (importedDates.length > 0) {
+                    const lastDate = importedDates[importedDates.length - 1];
+                    const yr = parseInt(lastDate.slice(0, 4), 10);
+                    const monthsInYear = Array.from(new Set(
+                        newEntries
+                            .filter(e => e.date && e.date.startsWith(`${yr}-`))
+                            .map(e => parseInt(e.date.slice(5, 7), 10))
+                            .filter(m => m >= 1 && m <= 12)
+                    )).sort((a, b) => a - b);
+                    if (yr >= 2000 && yr <= 2099) setSelectedYear(yr);
+                    if (monthsInYear.length > 0) setSelectedMonths(monthsInYear);
+                }
+
+                setReportMode('user');
+                setFilterUser(targetUser.id);
+                setActiveTab('report');
                 setExcelImportModal(null);
+
                 showAlert(
-                    `[${finalName}] 이용자의 출납 내역 총 ${newTxList.length}건이 업로드되었습니다.\n` +
-                    `(통장 ${uploadedBankCount}건 · 현금 ${uploadedCashCount}건)` +
-                    (skippedCount > 0 ? `\n중복 ${skippedCount}건 자동 제외` : '')
+                    `${targetUser.name}님의 엑셀 내역 업로드가 완료되었습니다.\n` +
+                    `• 신규 반영: ${newEntries.length}건` +
+                    (skippedDup > 0 ? `\n• 중복 건너뜀: ${skippedDup}건` : '')
                 );
             };
 
             const handleExcelDownload = () => {
                 if (!window.XLSX) {
-                    showAlert('엑셀 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
+                    showAlert('엑셀 생성 라이브러리가 로드되지 않았습니다.');
                     return;
                 }
-                const targetLedgers = monthlyLedgers.length > 0 ? monthlyLedgers : [];
-                if (targetLedgers.length === 0) {
-                    showAlert('다운로드할 월을 [조회/인쇄] 탭에서 1개 이상 체크해주세요.');
+                if (monthlyLedgers.length === 0) {
+                    showAlert('다운로드할 월을 1개 이상 체크해주세요.');
                     return;
                 }
+                const wb = window.XLSX.utils.book_new();
+                const targetObj = activeFilterUser !== 'all' ? users.find(u => u.id === activeFilterUser) : null;
 
-                try {
-                    const wb = window.XLSX.utils.book_new();
-                    const targetUserObj = reportMode === 'user' ? getUserObj(filterUser) : null;
-                    const displayUserName = targetUserObj ? targetUserObj.name : '전체 이용자';
-                    const displayGroup = targetUserObj ? (targetUserObj.group || '-') : '전체';
+                monthlyLedgers.forEach(ledger => {
+                    const aoa = [
+                        [`동광복지재단 금전출납부 (${selectedYear}년 ${ledger.month}월)`],
+                        ['성명', targetObj ? targetObj.name : '전체 이용자', '생활실/그룹', targetObj ? (targetObj.group || '-') : '-', '기간', `${ledger.start} ~ ${ledger.end}`],
+                        [],
+                        ['일자', '적요', '예금(통장)', '', '', '현금', '', ''],
+                        ['', '', '수입', '지출', '잔액', '수입', '지출', '잔액']
+                    ];
 
-                    targetLedgers.forEach(ledger => {
-                        const aoa = [
-                            [`동광복지재단 개인별 현금·예금 출납부 (${selectedYear}년 ${ledger.month}월)`],
-                            ['성명', displayUserName, '생활실/그룹', displayGroup, '기간', `${ledger.start} ~ ${ledger.end}`],
-                            [],
-                            ['일자', '적요(내역)', '예금(통장)', '', '', '현금', '', '', '합계 잔액', '비고'],
-                            ['', '', '수입', '지출', '잔액', '수입', '지출', '잔액', '', '']
-                        ];
+                    let bBal = ledger.opening.bank;
+                    let cBal = ledger.opening.cash;
+                    aoa.push([ledger.start, '전월 이월', '', '', bBal, '', '', cBal]);
 
-                        // 1일 전월 이월 행
-                        const openBank = ledger.opening.bank;
-                        const openCash = ledger.opening.cash;
-                        aoa.push([
-                            ledger.start,
-                            '전월 이월',
-                            '', '', openBank,
-                            '', '', openCash,
-                            openBank + openCash,
-                            `${ledger.prevLastDay} 마감 잔액`
-                        ]);
-
-                        // 당월 거래 내역 행
-                        let runBank = openBank;
-                        let runCash = openCash;
-                        ledger.transactions.forEach(t => {
-                            const amount = activeFilterUser === 'all'
-                                ? (t.type === 'income' ? t.amount : t.totalAmount)
-                                : t.amount;
-                            const method = t.method || 'bank';
-                            let bInc = '', bExp = '', cInc = '', cExp = '';
-
-                            if (method === 'bank') {
-                                if (t.type === 'income') { bInc = amount; runBank += amount; }
-                                else { bExp = amount; runBank -= amount; }
-                            } else {
-                                if (t.type === 'income') { cInc = amount; runCash += amount; }
-                                else { cExp = amount; runCash -= amount; }
-                            }
-
-                            const memo = t.type === 'income'
-                                ? getUserDisplay(t.userId)
-                                : `${getInvolvedSummary(t.involvedUserIds)} (1인 ${t.amount.toLocaleString()}원)`;
-
-                            aoa.push([
-                                t.date,
-                                t.description,
-                                bInc, bExp, runBank,
-                                cInc, cExp, runCash,
-                                runBank + runCash,
-                                memo
-                            ]);
-                        });
-
-                        // 월계(합계) 행
-                        aoa.push([
-                            '',
-                            '월계',
-                            ledger.stats.bankIncome,
-                            ledger.stats.bankExpense,
-                            ledger.stats.bankBalance,
-                            ledger.stats.cashIncome,
-                            ledger.stats.cashExpense,
-                            ledger.stats.cashBalance,
-                            ledger.stats.totalBalance,
-                            `총 ${ledger.transactions.length}건`
-                        ]);
-
-                        const ws = window.XLSX.utils.aoa_to_sheet(aoa);
-                        ws['!merges'] = [
-                            { s: { r: 0, c: 0 }, e: { r: 0, c: 9 } },
-                            { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } },
-                            { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } },
-                            { s: { r: 3, c: 2 }, e: { r: 3, c: 4 } },
-                            { s: { r: 3, c: 5 }, e: { r: 3, c: 7 } },
-                            { s: { r: 3, c: 8 }, e: { r: 4, c: 8 } },
-                            { s: { r: 3, c: 9 }, e: { r: 4, c: 9 } }
-                        ];
-                        ws['!cols'] = [
-                            { wch: 12 }, { wch: 24 },
-                            { wch: 12 }, { wch: 12 }, { wch: 13 },
-                            { wch: 12 }, { wch: 12 }, { wch: 13 },
-                            { wch: 14 }, { wch: 24 }
-                        ];
-
-                        window.XLSX.utils.book_append_sheet(wb, ws, `${ledger.month}월`);
+                    ledger.transactions.forEach(t => {
+                        const method = t.method || 'bank';
+                        const amt = t.displayAmount;
+                        let bInc = '', bExp = '', cInc = '', cExp = '';
+                        if (method === 'bank') {
+                            if (t.type === 'income') { bInc = amt; bBal += amt; }
+                            else { bExp = amt; bBal -= amt; }
+                        } else {
+                            if (t.type === 'income') { cInc = amt; cBal += amt; }
+                            else { cExp = amt; cBal -= amt; }
+                        }
+                        aoa.push([t.date, t.description, bInc, bExp, bBal, cInc, cExp, cBal]);
                     });
 
-                    const safeTarget = displayUserName.replace(/[\\/:*?"<>|]/g, '');
-                    const fileName = `${safeTarget}_금전출납부_${selectedYear}년.xlsx`;
-                    window.XLSX.writeFile(wb, fileName);
-                    showAlert(`엑셀 파일(${fileName})이 다운로드되었습니다.\n이 파일은 다시 '엑셀 업로드'로 불러올 수 있습니다.`);
-                } catch (err) {
-                    console.error('Excel export error:', err);
-                    showAlert('엑셀 파일을 생성하는 중 오류가 발생했습니다.');
-                }
-            };
+                    aoa.push([
+                        '월계', '',
+                        ledger.stats.bankIncome, ledger.stats.bankExpense, bBal,
+                        ledger.stats.cashIncome, ledger.stats.cashExpense, cBal
+                    ]);
 
-            const toggleFullScreen = () => {
-                if (!document.fullscreenElement) {
-                    document.documentElement.requestFullscreen().catch(() => {});
-                } else {
-                    document.exitFullscreen().catch(() => {});
-                }
-            };
-
-            const handleExit = () => {
-                showConfirm(`프로그램을 종료하시겠습니까?\n종료 시 구글 시트('${GOOGLE_SHEET_NAME}')에 데이터를 저장하고 자동 백업 파일을 생성합니다.`, async () => {
-                    setIsExiting(true);
-                    await saveToGoogleSheets(users, transactions, false);
-                    handleBackup(true);
-                    setIsExiting(false);
-                    setIsAppClosed(true);
-                    if (document.fullscreenElement) {
-                        document.exitFullscreen().catch(() => {});
-                    }
+                    const ws = window.XLSX.utils.aoa_to_sheet(aoa);
+                    ws['!merges'] = [
+                        { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
+                        { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } },
+                        { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } },
+                        { s: { r: 3, c: 2 }, e: { r: 3, c: 4 } },
+                        { s: { r: 3, c: 5 }, e: { r: 3, c: 7 } }
+                    ];
+                    ws['!cols'] = [
+                        { wch: 12 }, { wch: 24 },
+                        { wch: 12 }, { wch: 12 }, { wch: 13 },
+                        { wch: 12 }, { wch: 12 }, { wch: 13 }
+                    ];
+                    window.XLSX.utils.book_append_sheet(wb, ws, `${ledger.month}월`);
                 });
+
+                const safeTarget = (targetObj ? targetObj.name : '전체').replace(/[\\/:*?"<>|]/g, '');
+                const fileName = `${safeTarget}_금전출납부_${selectedYear}년.xlsx`;
+                window.XLSX.writeFile(wb, fileName);
             };
 
-            // --- 이용자 등록 / 수정 / 삭제 (이름 + 그룹) ---
-            const addUser = () => {
-                const trimmedName = newUserName.trim();
-                const trimmedGroup = newUserGroup.trim();
-                if (!trimmedName) {
-                    showAlert('이용자 이름을 입력해주세요.');
-                    return;
-                }
-                if (users.length >= 30) {
-                    showAlert('이용자는 최대 30명까지만 등록 가능합니다.');
-                    return;
-                }
-                const newUser = {
-                    id: Date.now().toString(),
-                    name: trimmedName,
-                    group: trimmedGroup
-                };
-                setUsers(prev => [...prev, newUser]);
-                setNewUserName('');
-                setNewUserGroup('');
-            };
-
-            const startEditUser = (u) => {
-                setEditingUser({ id: u.id, name: u.name || '', group: u.group || '' });
-            };
-
-            const saveEditedUser = () => {
-                if (!editingUser || !editingUser.name.trim()) {
-                    showAlert('이용자 이름을 입력해주세요.');
-                    return;
-                }
-                setUsers(prev => prev.map(u =>
-                    u.id === editingUser.id
-                        ? { ...u, name: editingUser.name.trim(), group: (editingUser.group || '').trim() }
-                        : u
-                ));
-                setEditingUser(null);
-            };
-
-            const removeUser = (id) => {
-                showConfirm('이용자를 삭제하시겠습니까?\n관련 거래 내역은 유지되지만 이름이 표시되지 않을 수 있습니다.', () => {
-                    setUsers(prev => prev.filter(u => u.id !== id));
-                    if (filterUser === id) setFilterUser('');
-                });
-            };
-
-            // --- 수입 / 지출 등록 및 수정 ---
-            const startInlineEdit = (t) => {
-                setInlineEditId(t.id);
-                setTransDate(t.date || formatLocalDate(new Date()));
-                setTransMethod(t.method || 'bank');
-                setTransDesc(t.description || '');
-                if (t.type === 'income') {
-                    setTransAmount(String(t.amount));
-                    setSelectedUsers(t.userId ? [t.userId] : []);
-                } else {
-                    setTransAmount(String(t.totalAmount));
-                    setSelectedUsers(Array.isArray(t.involvedUserIds) ? t.involvedUserIds : []);
-                }
-            };
-
-            const handleIncomeSubmit = () => {
-                if (!transDesc.trim() || !transAmount || selectedUsers.length === 0) {
-                    showAlert('내역, 금액, 그리고 최소 1명의 이용자를 선택해주세요.');
-                    return;
-                }
-                if (isInvalidDescription(transDesc)) {
-                    showAlert('내역이 없거나 숫자만 입력된 경우는 등록할 수 없습니다.');
-                    return;
-                }
-                const amt = parseInt(transAmount, 10);
-                if (isNaN(amt) || amt <= 0) {
-                    showAlert('올바른 금액을 입력해주세요.');
-                    return;
-                }
-
-                // 기존 수입 내역 선택 수정 모드
-                if (inlineEditId !== null) {
-                    setTransactions(prev => prev.map(t =>
-                        t.id === inlineEditId
-                            ? {
-                                ...t,
-                                date: transDate,
-                                method: transMethod,
-                                description: transDesc.trim(),
-                                amount: amt,
-                                totalAmount: amt,
-                                userId: selectedUsers[0],
-                                involvedCount: 1
-                            }
-                            : t
-                    ));
-                    resetForm();
-                    showAlert('선택한 수입 내역이 수정되었습니다.');
-                    return;
-                }
-
-                const nowId = Date.now();
-                const newTxList = selectedUsers.map((uid, idx) => ({
-                    id: nowId + idx,
-                    date: transDate,
-                    type: 'income',
-                    method: transMethod,
-                    description: transDesc.trim(),
-                    amount: amt,
-                    userId: uid,
-                    involvedCount: 1,
-                    totalAmount: amt
-                }));
-                setTransactions(prev => [...newTxList, ...prev]);
-                resetForm();
-                showAlert(`${selectedUsers.length}명의 수입이 일괄 등록되었습니다.`);
-            };
-
-            const handleExpenseSubmit = () => {
-                if (!transDesc.trim() || !transAmount || selectedUsers.length === 0) {
-                    showAlert('내역, 금액, 그리고 최소 1명의 이용자를 선택해주세요.');
-                    return;
-                }
-                if (isInvalidDescription(transDesc)) {
-                    showAlert('내역이 없거나 숫자만 입력된 경우는 등록할 수 없습니다.');
-                    return;
-                }
-                const total = parseInt(transAmount, 10);
-                if (isNaN(total) || total <= 0) {
-                    showAlert('올바른 금액을 입력해주세요.');
-                    return;
-                }
-                const count = selectedUsers.length;
-                const split = Math.floor(total / count);
-
-                // 기존 지출 내역 선택 수정 모드
-                if (inlineEditId !== null) {
-                    setTransactions(prev => prev.map(t =>
-                        t.id === inlineEditId
-                            ? {
-                                ...t,
-                                date: transDate,
-                                method: transMethod,
-                                description: transDesc.trim(),
-                                amount: split,
-                                totalAmount: total,
-                                involvedUserIds: selectedUsers,
-                                involvedCount: count
-                            }
-                            : t
-                    ));
-                    resetForm();
-                    showAlert(`선택한 지출 내역(${count}명 갹출, 1인당 ${formatCurrency(split)})이 수정되었습니다.`);
-                    return;
-                }
-
-                const newTx = {
-                    id: Date.now(),
-                    date: transDate,
-                    type: 'expense',
-                    method: transMethod,
-                    description: transDesc.trim(),
-                    amount: split,
-                    totalAmount: total,
-                    involvedUserIds: selectedUsers,
-                    involvedCount: count
-                };
-                setTransactions(prev => [newTx, ...prev]);
-                resetForm();
-                showAlert(`${count}명 갹출 지출(1인당 ${formatCurrency(split)})이 출납부에 등록되었습니다.`);
-            };
-
-            const deleteTransaction = (id) => {
-                showConfirm('이 내역을 정말 삭제하시겠습니까?', () => {
-                    setTransactions(prev => prev.filter(t => t.id !== id));
-                    setCheckedIds(prev => prev.filter(cid => cid !== id));
-                    if (inlineEditId === id) {
-                        resetForm();
-                    }
-                });
-            };
-
-            // 조회 탭 모달 수정
-            const startEditTransaction = (t) => {
-                setEditingItem({
-                    ...t,
-                    method: t.method || 'bank',
-                    editAmount: t.type === 'expense' ? t.totalAmount : t.amount,
-                    editUsers: t.type === 'expense' ? (t.involvedUserIds || []) : [t.userId]
-                });
-                setIsEditModalOpen(true);
-            };
-
-            const saveEditedTransaction = () => {
-                if (!editingItem || !editingItem.description.trim() || !editingItem.editAmount || editingItem.editUsers.length === 0) {
-                    showAlert('모든 필드를 올바르게 입력해주세요.');
-                    return;
-                }
-                if (isInvalidDescription(editingItem.description)) {
-                    showAlert('내역이 없거나 숫자만 입력된 경우는 저장할 수 없습니다.');
-                    return;
-                }
-                const total = parseInt(editingItem.editAmount, 10);
-                if (isNaN(total) || total <= 0) {
-                    showAlert('올바른 금액을 입력해주세요.');
-                    return;
-                }
-                let updated = {
-                    ...editingItem,
-                    description: editingItem.description.trim(),
-                    totalAmount: total,
-                    involvedCount: editingItem.editUsers.length
-                };
-                if (editingItem.type === 'income') {
-                    updated.amount = total;
-                    updated.userId = editingItem.editUsers[0];
-                    updated.involvedCount = 1;
-                } else {
-                    const count = editingItem.editUsers.length;
-                    updated.amount = Math.floor(total / count);
-                    updated.involvedUserIds = editingItem.editUsers;
-                    updated.involvedCount = count;
-                }
-                delete updated.editAmount;
-                delete updated.editUsers;
-                setTransactions(prev => prev.map(t => t.id === editingItem.id ? updated : t));
-                setIsEditModalOpen(false);
-                setEditingItem(null);
-                showAlert('내역이 수정되었습니다.');
-            };
-
-            // 이용자 및 그룹 선택 핸들러
-            const uniqueGroups = useMemo(() => {
-                const groups = users.map(u => (u.group || '').trim()).filter(Boolean);
-                return Array.from(new Set(groups));
-            }, [users]);
-
-            const toggleUserSelection = (id, singleSelect = false) => {
-                if (singleSelect) {
-                    setSelectedUsers([id]);
-                    return;
-                }
-                setSelectedUsers(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
-            };
-
-            const selectAllUsers = () => {
-                if (selectedUsers.length === users.length) {
-                    setSelectedUsers([]);
-                } else {
-                    setSelectedUsers(users.map(u => u.id));
-                }
-            };
-
-            const toggleGroupSelection = (groupName) => {
-                const groupIds = users.filter(u => (u.group || '').trim() === groupName).map(u => u.id);
-                if (groupIds.length === 0) return;
-                const allSelected = groupIds.every(id => selectedUsers.includes(id));
-                if (allSelected) {
-                    setSelectedUsers(prev => prev.filter(id => !groupIds.includes(id)));
-                } else {
-                    setSelectedUsers(prev => Array.from(new Set([...prev, ...groupIds])));
-                }
-            };
-
-            const toggleEditUserSelection = (id) => {
-                if (!editingItem) return;
-                if (editingItem.type === 'income') {
-                    setEditingItem(prev => ({ ...prev, editUsers: [id] }));
-                } else {
-                    setEditingItem(prev => ({
-                        ...prev,
-                        editUsers: prev.editUsers.includes(id)
-                            ? prev.editUsers.filter(x => x !== id)
-                            : [...prev.editUsers, id]
-                    }));
-                }
-            };
-
-            // 조회 테이블 체크박스 및 선택 삭제 핸들러
-            const toggleCheck = (id) => {
-                setCheckedIds(prev => prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]);
-            };
-
-            const toggleAllInList = (list) => {
-                const ids = list.map(item => item.id);
-                if (ids.length === 0) return;
-                const allSelected = ids.every(id => checkedIds.includes(id));
-                if (allSelected) {
-                    setCheckedIds(prev => prev.filter(id => !ids.includes(id)));
-                } else {
-                    setCheckedIds(prev => Array.from(new Set([...prev, ...ids])));
-                }
-            };
-
-            const handleDeleteChecked = () => {
-                if (checkedIds.length === 0) return;
-                showConfirm(`선택한 ${checkedIds.length}개의 항목을 삭제하시겠습니까?`, () => {
-                    setTransactions(prev => prev.filter(t => !checkedIds.includes(t.id)));
-                    if (inlineEditId !== null && checkedIds.includes(inlineEditId)) {
-                        resetForm();
-                    }
-                    setCheckedIds([]);
-                    showAlert('선택한 항목이 삭제되었습니다.');
-                });
-            };
-
-            // 인쇄 팝업 핸들러 (빈 페이지 방지 스타일 포함)
+            // --- 팝업 인쇄 ---
             const handlePrint = () => {
                 if (!printContentRef.current) return;
                 const content = printContentRef.current.innerHTML;
-                const printWindow = window.open('', '_blank', 'width=1100,height=800');
+                const printWindow = window.open('', '_blank', 'width=1200,height=850');
                 if (!printWindow) {
                     showAlert('팝업 차단이 감지되었습니다.\n브라우저에서 팝업을 허용한 뒤 다시 시도해주세요.');
                     return;
@@ -2159,9 +1920,9 @@
                         <style>
                             @page { size: A4 landscape; margin: 0; }
                             html, body {
-                                margin: 0 !important;
-                                padding: 0 !important;
-                                background: white !important;
+                                margin: 0;
+                                padding: 0;
+                                background: white;
                                 font-family: sans-serif;
                                 -webkit-print-color-adjust: exact !important;
                                 print-color-adjust: exact !important;
@@ -2186,7 +1947,7 @@
                             }
                         </style>
                     </head>
-                    <body onload="setTimeout(function(){ window.print(); }, 800)">
+                    <body onload="setTimeout(function(){ window.print(); }, 600)">
                         ${content}
                     </body>
                     </html>
@@ -2194,140 +1955,475 @@
                 printWindow.document.close();
             };
 
-            // --- 조회 / 통계 계산 (연도 + 1월~12월 체크 기반 월별 출납부) ---
-            const activeFilterUser = reportMode === 'all' ? 'all' : filterUser;
-            const currentTargetName = reportMode === 'all'
-                ? '전체 이용자'
-                : (filterUser ? getUserDisplay(filterUser) : '등록자 미선택');
+            // --- 탭 전환 & 폼 초기화 ---
+            const resetForm = () => {
+                setTransDesc('');
+                setTransAmount('');
+                setSelectedUsers([]);
+                setInlineEditId(null);
+            };
 
-            // 선택된 연도의 1~12월별 거래 건수 (체크박스 배지 표시용)
+            const handleTabChange = (tabId) => {
+                setActiveTab(tabId);
+                resetForm();
+                setListSearch('');
+                setCheckedIds([]);
+                setShowPreview(false);
+            };
+
+            // --- 이용자 등록 / 수정 / 삭제 ---
+            const addUser = () => {
+                const trimmed = newUserName.trim();
+                if (!trimmed) {
+                    showAlert('이용자 이름을 입력해주세요.');
+                    return;
+                }
+                if (users.length >= 30) {
+                    showAlert('이용자는 최대 30명까지 등록 가능합니다.');
+                    return;
+                }
+                const newUser = {
+                    id: String(Date.now()),
+                    name: trimmed,
+                    group: newUserGroup.trim()
+                };
+                setUsers(prev => [...prev, newUser]);
+                setNewUserName('');
+                setNewUserGroup('');
+            };
+
+            const removeUser = (id) => {
+                showConfirm('이 이용자를 삭제하시겠습니까?\n기존 거래 내역은 유지됩니다.', () => {
+                    setUsers(prev => prev.filter(u => u.id !== id));
+                });
+            };
+
+            const startEditUser = (user) => {
+                setEditingUser({ id: user.id, name: user.name || '', group: user.group || '' });
+            };
+
+            const saveEditedUser = () => {
+                if (!editingUser || !editingUser.name.trim()) {
+                    showAlert('이용자 이름을 입력해주세요.');
+                    return;
+                }
+                setUsers(prev => prev.map(u => u.id === editingUser.id
+                    ? { ...u, name: editingUser.name.trim(), group: (editingUser.group || '').trim() }
+                    : u
+                ));
+                setEditingUser(null);
+            };
+
+            // --- 수입 / 지출 등록 및 인라인 수정 ---
+            const handleIncomeSubmit = () => {
+                if (isInvalidDescription(transDesc)) {
+                    showAlert('내역이 비어 있거나 숫자만 입력된 경우 등록할 수 없습니다.\n올바른 내역을 입력해주세요.');
+                    return;
+                }
+                const amountVal = parseInt(transAmount, 10);
+                if (!amountVal || amountVal <= 0 || selectedUsers.length === 0) {
+                    showAlert('금액과 대상 이용자를 올바르게 선택해주세요.');
+                    return;
+                }
+
+                if (inlineEditId !== null) {
+                    setTransactions(prev => prev.map(t => t.id === inlineEditId ? {
+                        ...t,
+                        date: transDate,
+                        method: transMethod,
+                        description: transDesc.trim(),
+                        amount: amountVal,
+                        totalAmount: amountVal,
+                        userId: selectedUsers[0],
+                        involvedCount: 1
+                    } : t));
+                    resetForm();
+                    showAlert('수입 내역이 수정되었습니다.');
+                    return;
+                }
+
+                const nowId = Date.now();
+                const newItems = selectedUsers.map((uid, idx) => ({
+                    id: nowId + idx,
+                    date: transDate,
+                    type: 'income',
+                    method: transMethod,
+                    description: transDesc.trim(),
+                    amount: amountVal,
+                    totalAmount: amountVal,
+                    userId: uid,
+                    involvedCount: 1
+                }));
+                setTransactions(prev => [...newItems, ...prev]);
+                resetForm();
+                showAlert(`${selectedUsers.length}명의 수입이 일괄 등록되었습니다.`);
+            };
+
+            const handleExpenseSubmit = () => {
+                if (isInvalidDescription(transDesc)) {
+                    showAlert('지출 내역이 비어 있거나 숫자만 입력된 경우 등록할 수 없습니다.\n올바른 내역을 입력해주세요.');
+                    return;
+                }
+                const totalVal = parseInt(transAmount, 10);
+                if (!totalVal || totalVal <= 0 || selectedUsers.length === 0) {
+                    showAlert('총 지출 금액과 참여 이용자를 올바르게 선택해주세요.');
+                    return;
+                }
+                const cnt = selectedUsers.length;
+                const splitAmount = Math.floor(totalVal / cnt);
+
+                if (inlineEditId !== null) {
+                    setTransactions(prev => prev.map(t => t.id === inlineEditId ? {
+                        ...t,
+                        date: transDate,
+                        method: transMethod,
+                        description: transDesc.trim(),
+                        amount: splitAmount,
+                        totalAmount: totalVal,
+                        involvedUserIds: [...selectedUsers],
+                        involvedCount: cnt
+                    } : t));
+                    resetForm();
+                    showAlert('지출 내역이 수정되었습니다.');
+                    return;
+                }
+
+                const newTx = {
+                    id: Date.now(),
+                    date: transDate,
+                    type: 'expense',
+                    method: transMethod,
+                    description: transDesc.trim(),
+                    amount: splitAmount,
+                    totalAmount: totalVal,
+                    involvedUserIds: [...selectedUsers],
+                    involvedCount: cnt
+                };
+                setTransactions(prev => [newTx, ...prev]);
+                resetForm();
+                showAlert(`지출이 등록되었습니다. (${cnt}명 참여, 1인당 ${formatCurrency(splitAmount)})`);
+            };
+
+            const startInlineEdit = (t) => {
+                setInlineEditId(t.id);
+                setTransDate(t.date);
+                setTransMethod(t.method || 'bank');
+                setTransDesc(t.description);
+                setTransAmount(String(t.type === 'expense' ? t.totalAmount : t.amount));
+                setSelectedUsers(t.type === 'expense' ? [...(t.involvedUserIds || [])] : [t.userId]);
+            };
+
+            const deleteTransaction = (id) => {
+                showConfirm('이 거래 내역을 정말 삭제하시겠습니까?', () => {
+                    setTransactions(prev => prev.filter(t => t.id !== id));
+                    setCheckedIds(prev => prev.filter(cid => cid !== id));
+                    if (inlineEditId === id) resetForm();
+                });
+            };
+
+            // --- 조회 탭 거래 수정 모달 ---
+            const startEditTransaction = (t) => {
+                setEditingItem({
+                    ...t,
+                    method: t.method || 'bank',
+                    editAmount: String(t.type === 'expense' ? t.totalAmount : t.amount),
+                    editUsers: t.type === 'expense' ? [...(t.involvedUserIds || [])] : [t.userId]
+                });
+                setIsEditModalOpen(true);
+            };
+
+            const toggleEditUserSelection = (uid) => {
+                if (!editingItem) return;
+                if (editingItem.type === 'income') {
+                    setEditingItem({ ...editingItem, editUsers: [uid] });
+                } else {
+                    const exists = editingItem.editUsers.includes(uid);
+                    const next = exists
+                        ? editingItem.editUsers.filter(id => id !== uid)
+                        : [...editingItem.editUsers, uid];
+                    setEditingItem({ ...editingItem, editUsers: next });
+                }
+            };
+
+            const saveEditedTransaction = () => {
+                if (!editingItem) return;
+                if (isInvalidDescription(editingItem.description)) {
+                    showAlert('내역이 비어 있거나 숫자만 입력된 경우 저장할 수 없습니다.');
+                    return;
+                }
+                const total = parseInt(editingItem.editAmount, 10);
+                if (!total || total <= 0 || !editingItem.editUsers || editingItem.editUsers.length === 0) {
+                    showAlert('금액과 이용자를 올바르게 입력해주세요.');
+                    return;
+                }
+                let updated = {
+                    ...editingItem,
+                    description: editingItem.description.trim(),
+                    method: editingItem.method || 'bank'
+                };
+                if (editingItem.type === 'income') {
+                    updated.amount = total;
+                    updated.totalAmount = total;
+                    updated.userId = editingItem.editUsers[0];
+                    updated.involvedCount = 1;
+                } else {
+                    const cnt = editingItem.editUsers.length;
+                    updated.amount = Math.floor(total / cnt);
+                    updated.totalAmount = total;
+                    updated.involvedUserIds = [...editingItem.editUsers];
+                    updated.involvedCount = cnt;
+                }
+                delete updated.editAmount;
+                delete updated.editUsers;
+
+                setTransactions(prev => prev.map(t => t.id === updated.id ? updated : t));
+                setIsEditModalOpen(false);
+                setEditingItem(null);
+            };
+
+            // --- 이용자 선택 & 체크박스 일괄 삭제 ---
+            const toggleUserSelection = (uid, singleSelect = false) => {
+                if (singleSelect) {
+                    setSelectedUsers([uid]);
+                    return;
+                }
+                setSelectedUsers(prev => prev.includes(uid) ? prev.filter(id => id !== uid) : [...prev, uid]);
+            };
+
+            const selectAllUsers = () => {
+                if (selectedUsers.length === users.length) setSelectedUsers([]);
+                else setSelectedUsers(users.map(u => u.id));
+            };
+
+            const toggleGroupSelection = (groupName) => {
+                const groupIds = users.filter(u => (u.group || '').trim() === groupName).map(u => u.id);
+                const allSelected = groupIds.length > 0 && groupIds.every(id => selectedUsers.includes(id));
+                if (allSelected) {
+                    setSelectedUsers(prev => prev.filter(id => !groupIds.includes(id)));
+                } else {
+                    setSelectedUsers(prev => Array.from(new Set([...prev, ...groupIds])));
+                }
+            };
+
+            const toggleCheck = (id) => {
+                setCheckedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+            };
+
+            const toggleAllInList = (list) => {
+                const ids = list.map(t => t.id);
+                const allChecked = ids.length > 0 && ids.every(id => checkedIds.includes(id));
+                if (allChecked) {
+                    setCheckedIds(prev => prev.filter(id => !ids.includes(id)));
+                } else {
+                    setCheckedIds(prev => Array.from(new Set([...prev, ...ids])));
+                }
+            };
+
+            const handleDeleteChecked = () => {
+                if (checkedIds.length === 0) return;
+                showConfirm(`선택한 ${checkedIds.length}건의 거래 내역을 일괄 삭제하시겠습니까?`, () => {
+                    const idSet = new Set(checkedIds);
+                    setTransactions(prev => prev.filter(t => !idSet.has(t.id)));
+                    if (inlineEditId !== null && idSet.has(inlineEditId)) resetForm();
+                    setCheckedIds([]);
+                });
+            };
+
+            // --- 조회 / 인쇄 모드 & 월 체크 ---
+            const handleReportModeChange = (mode) => {
+                setReportMode(mode);
+                setCheckedIds([]);
+                if (mode === 'all') {
+                    setFilterUser('all');
+                } else {
+                    setFilterUser(prev => (prev && prev !== 'all' && users.some(u => u.id === prev)) ? prev : (users[0] ? users[0].id : ''));
+                }
+            };
+
+            const toggleMonthCheck = (month) => {
+                setSelectedMonths(prev => {
+                    const exists = prev.includes(month);
+                    const next = exists ? prev.filter(m => m !== month) : [...prev, month];
+                    return next.sort((a, b) => a - b);
+                });
+                setCheckedIds([]);
+            };
+
+            const selectCurrentMonth = () => {
+                const now = new Date();
+                setSelectedYear(now.getFullYear());
+                setSelectedMonths([now.getMonth() + 1]);
+                setCheckedIds([]);
+            };
+
+            const selectAllMonths = () => {
+                setSelectedMonths([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+                setCheckedIds([]);
+            };
+
+            const clearAllMonths = () => {
+                setSelectedMonths([]);
+                setCheckedIds([]);
+            };
+
+            // --- 계산 메모 (잔액 / 수입·지출 목록 / 월별 출납부) ---
+            const userBalances = useMemo(() => {
+                const map = {};
+                users.forEach(u => { map[u.id] = { bank: 0, cash: 0 }; });
+                transactions.forEach(t => {
+                    const method = t.method || 'bank';
+                    if (t.type === 'income') {
+                        if (map[t.userId]) map[t.userId][method] += (Number(t.amount) || 0);
+                    } else if (t.type === 'expense') {
+                        (t.involvedUserIds || []).forEach(uid => {
+                            if (map[uid]) map[uid][method] -= (Number(t.amount) || 0);
+                        });
+                    }
+                });
+                return map;
+            }, [users, transactions]);
+
+            const incomeTransactionsList = useMemo(() => {
+                const q = listSearch.trim().toLowerCase();
+                return transactions
+                    .filter(t => t.type === 'income')
+                    .filter(t => {
+                        if (!q) return true;
+                        return (
+                            (t.description || '').toLowerCase().includes(q) ||
+                            (t.date || '').includes(q) ||
+                            getUserDisplay(t.userId).toLowerCase().includes(q)
+                        );
+                    })
+                    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
+            }, [transactions, listSearch, users]);
+
+            const expenseTransactionsList = useMemo(() => {
+                const q = listSearch.trim().toLowerCase();
+                return transactions
+                    .filter(t => t.type === 'expense')
+                    .filter(t => {
+                        if (!q) return true;
+                        return (
+                            (t.description || '').toLowerCase().includes(q) ||
+                            (t.date || '').includes(q) ||
+                            getInvolvedSummary(t.involvedUserIds).toLowerCase().includes(q)
+                        );
+                    })
+                    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
+            }, [transactions, listSearch, users]);
+
+            const activeFilterUser = reportMode === 'all'
+                ? 'all'
+                : (filterUser && filterUser !== 'all' ? filterUser : (users[0] ? users[0].id : ''));
+
+            const currentTargetName = activeFilterUser === 'all' ? '전체 이용자' : getUserDisplay(activeFilterUser);
+
             const monthTxCounts = useMemo(() => {
                 const counts = {};
-                for (let m = 1; m <= 12; m++) counts[m] = 0;
-                if (activeFilterUser === '') return counts;
-
+                const yearPrefix = `${selectedYear}-`;
                 transactions.forEach(t => {
-                    if (!t.date || !t.date.startsWith(`${selectedYear}-`)) return;
-                    const relevant = activeFilterUser === 'all' || (
-                        t.type === 'income'
-                            ? t.userId === activeFilterUser
-                            : (t.involvedUserIds || []).includes(activeFilterUser)
-                    );
-                    if (!relevant) return;
+                    if (!t.date || !t.date.startsWith(yearPrefix)) return;
+                    if (activeFilterUser !== 'all') {
+                        if (t.type === 'income' && t.userId !== activeFilterUser) return;
+                        if (t.type === 'expense' && !(t.involvedUserIds || []).includes(activeFilterUser)) return;
+                    }
                     const m = parseInt(t.date.slice(5, 7), 10);
-                    if (m >= 1 && m <= 12) counts[m] += 1;
+                    if (m >= 1 && m <= 12) counts[m] = (counts[m] || 0) + 1;
                 });
                 return counts;
             }, [transactions, selectedYear, activeFilterUser]);
 
-            // 체크된 각 월별 출납부 데이터 (매월 1일 전월 말일 잔액 이월 + 당월 거래 + 누적 잔액)
             const monthlyLedgers = useMemo(() => {
-                if (activeFilterUser === '' || selectedMonths.length === 0) return [];
-
                 const sortedMonths = [...selectedMonths].sort((a, b) => a - b);
+                const matchesTarget = (t) => {
+                    if (activeFilterUser === 'all') return true;
+                    if (!activeFilterUser) return false;
+                    if (t.type === 'income') return t.userId === activeFilterUser;
+                    return (t.involvedUserIds || []).includes(activeFilterUser);
+                };
+                const getAmt = (t) => activeFilterUser === 'all'
+                    ? (t.type === 'income' ? (Number(t.amount) || 0) : (Number(t.totalAmount) || 0))
+                    : (Number(t.amount) || 0);
 
-                return sortedMonths.map((month) => {
-                    const range = getMonthRange(selectedYear, month - 1);
-                    const prevLastDay = getPrevMonthLastDay(range.ym);
-
-                    // 1) 전월 마지막 날까지(해당 월 1일 미만) 마감 잔액 계산
+                return sortedMonths.map(month => {
+                    const { ym, start, end } = getMonthRange(selectedYear, month - 1);
+                    const prevLastDay = getPrevMonthLastDay(ym);
                     const opening = { bank: 0, cash: 0 };
-                    transactions.forEach(t => {
-                        if (!t.date || t.date >= range.start) return;
-                        const relevant = activeFilterUser === 'all' || (
-                            t.type === 'income'
-                                ? t.userId === activeFilterUser
-                                : (t.involvedUserIds || []).includes(activeFilterUser)
-                        );
-                        if (!relevant) return;
 
-                        const val = t.type === 'income' ? t.amount : (activeFilterUser === 'all' ? t.totalAmount : t.amount);
+                    transactions.forEach(t => {
+                        if (!t.date || t.date >= start || !matchesTarget(t)) return;
                         const method = t.method || 'bank';
-                        if (method === 'bank') opening.bank += (t.type === 'income' ? val : -val);
-                        else opening.cash += (t.type === 'income' ? val : -val);
+                        const amt = getAmt(t);
+                        if (t.type === 'income') opening[method] += amt;
+                        else opening[method] -= amt;
                     });
 
-                    // 2) 해당 월 거래 필터링 및 정렬
                     const monthTx = transactions
-                        .filter(t => {
-                            if (!t.date || t.date < range.start || t.date > range.end) return false;
-                            if (activeFilterUser === 'all') return true;
-                            return t.type === 'income'
-                                ? t.userId === activeFilterUser
-                                : (t.involvedUserIds || []).includes(activeFilterUser);
-                        })
-                        .sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : a.id - b.id));
+                        .filter(t => t.date && t.date >= start && t.date <= end && matchesTarget(t))
+                        .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id)
+                        .map(t => ({ ...t, displayAmount: getAmt(t) }));
 
-                    // 3) 당월 통계 및 누적 잔액 행 생성
-                    let runBank = opening.bank;
-                    let runCash = opening.cash;
-                    let bankIncome = 0, bankExpense = 0, cashIncome = 0, cashExpense = 0;
-
+                    let bankIncome = 0, cashIncome = 0, bankExpense = 0, cashExpense = 0;
+                    let runningTotal = opening.bank + opening.cash;
                     const rows = [{
-                        id: `carry-${range.ym}`,
+                        id: `carry-${ym}`,
                         isCarryOver: true,
-                        date: range.start,
+                        date: start,
                         prevLastDay,
-                        bankBalance: runBank,
-                        cashBalance: runCash,
-                        runningTotal: runBank + runCash
+                        bankBalance: opening.bank,
+                        cashBalance: opening.cash,
+                        runningTotal
                     }];
 
                     monthTx.forEach(t => {
-                        const val = t.type === 'income' ? t.amount : (activeFilterUser === 'all' ? t.totalAmount : t.amount);
                         const method = t.method || 'bank';
-                        const signed = t.type === 'income' ? val : -val;
+                        const amt = t.displayAmount;
                         if (t.type === 'income') {
-                            if (method === 'bank') bankIncome += val; else cashIncome += val;
+                            if (method === 'bank') bankIncome += amt;
+                            else cashIncome += amt;
+                            runningTotal += amt;
                         } else {
-                            if (method === 'bank') bankExpense += val; else cashExpense += val;
+                            if (method === 'bank') bankExpense += amt;
+                            else cashExpense += amt;
+                            runningTotal -= amt;
                         }
-                        if (method === 'bank') runBank += signed; else runCash += signed;
-
-                        rows.push({
-                            ...t,
-                            isCarryOver: false,
-                            displayAmount: val,
-                            bankBalance: runBank,
-                            cashBalance: runCash,
-                            runningTotal: runBank + runCash
-                        });
+                        rows.push({ ...t, isCarryOver: false, runningTotal });
                     });
+
+                    const totalIncome = bankIncome + cashIncome;
+                    const totalExpense = bankExpense + cashExpense;
+                    const bankBalance = opening.bank + bankIncome - bankExpense;
+                    const cashBalance = opening.cash + cashIncome - cashExpense;
 
                     return {
                         month,
-                        ym: range.ym,
-                        start: range.start,
-                        end: range.end,
+                        ym,
+                        start,
+                        end,
                         prevLastDay,
                         opening,
                         transactions: monthTx,
                         rows,
                         stats: {
                             bankIncome,
-                            bankExpense,
                             cashIncome,
+                            bankExpense,
                             cashExpense,
-                            totalIncome: bankIncome + cashIncome,
-                            totalExpense: bankExpense + cashExpense,
-                            bankBalance: runBank,
-                            cashBalance: runCash,
-                            totalBalance: runBank + runCash
+                            totalIncome,
+                            totalExpense,
+                            bankBalance,
+                            cashBalance,
+                            totalBalance: bankBalance + cashBalance
                         }
                     };
                 });
             }, [transactions, selectedYear, selectedMonths, activeFilterUser]);
 
-            // 체크된 전체 월의 거래 목록 (전체 선택/삭제용)
-            const filteredTransactions = useMemo(() => {
-                return monthlyLedgers.flatMap(l => l.transactions);
-            }, [monthlyLedgers]);
-
-            // 체크된 월 전체 요약 통계
             const summaryStats = useMemo(() => {
                 if (monthlyLedgers.length === 0) {
                     return {
-                        openingTotal: 0, openingBank: 0, openingCash: 0,
+                        openingBank: 0, openingCash: 0, openingTotal: 0,
                         bankIncome: 0, cashIncome: 0, totalIncome: 0,
                         bankExpense: 0, cashExpense: 0, totalExpense: 0,
                         bankBalance: 0, cashBalance: 0, totalBalance: 0
@@ -2335,10 +2431,13 @@
                 }
                 const first = monthlyLedgers[0];
                 const last = monthlyLedgers[monthlyLedgers.length - 1];
-                const bankIncome = monthlyLedgers.reduce((acc, l) => acc + l.stats.bankIncome, 0);
-                const cashIncome = monthlyLedgers.reduce((acc, l) => acc + l.stats.cashIncome, 0);
-                const bankExpense = monthlyLedgers.reduce((acc, l) => acc + l.stats.bankExpense, 0);
-                const cashExpense = monthlyLedgers.reduce((acc, l) => acc + l.stats.cashExpense, 0);
+                let bankIncome = 0, cashIncome = 0, bankExpense = 0, cashExpense = 0;
+                monthlyLedgers.forEach(l => {
+                    bankIncome += l.stats.bankIncome;
+                    cashIncome += l.stats.cashIncome;
+                    bankExpense += l.stats.bankExpense;
+                    cashExpense += l.stats.cashExpense;
+                });
                 return {
                     openingBank: first.opening.bank,
                     openingCash: first.opening.cash,
@@ -2355,159 +2454,122 @@
                 };
             }, [monthlyLedgers]);
 
-            // 홈 화면 이용자별 잔액 현황 (누락되었던 userBalances 복구)
-            const userBalances = useMemo(() => {
-                const bals = {};
-                users.forEach(u => {
-                    bals[u.id] = { bank: 0, cash: 0 };
-                });
-                transactions.forEach(t => {
-                    const method = t.method || 'bank';
-                    if (t.type === 'income') {
-                        if (bals[t.userId]) bals[t.userId][method] += t.amount;
-                    } else {
-                        (t.involvedUserIds || []).forEach(uid => {
-                            if (bals[uid]) bals[uid][method] -= t.amount;
-                        });
-                    }
-                });
-                return bals;
-            }, [users, transactions]);
-
-            // 수입 탭 오른쪽 목록 (누락되었던 incomeTransactionsList 복구)
-            const incomeTransactionsList = useMemo(() => {
-                const q = listSearch.trim().toLowerCase();
-                return transactions
-                    .filter(t => t.type === 'income')
-                    .filter(t => {
-                        if (!q) return true;
-                        const uName = getUserDisplay(t.userId).toLowerCase();
-                        return (t.description || '').toLowerCase().includes(q) ||
-                               (t.date || '').includes(q) ||
-                               uName.includes(q);
-                    })
-                    .sort((a, b) => (a.date > b.date ? -1 : a.date < b.date ? 1 : b.id - a.id));
-            }, [transactions, listSearch, users]);
-
-            // 지출 탭 오른쪽 목록 (누락되었던 expenseTransactionsList 복구)
-            const expenseTransactionsList = useMemo(() => {
-                const q = listSearch.trim().toLowerCase();
-                return transactions
-                    .filter(t => t.type === 'expense')
-                    .filter(t => {
-                        if (!q) return true;
-                        const names = (t.involvedUserIds || []).map(uid => getUserDisplay(uid)).join(' ').toLowerCase();
-                        return (t.description || '').toLowerCase().includes(q) ||
-                               (t.date || '').includes(q) ||
-                               names.includes(q);
-                    })
-                    .sort((a, b) => (a.date > b.date ? -1 : a.date < b.date ? 1 : b.id - a.id));
-            }, [transactions, listSearch, users]);
-
-            // 이용자 선택 UI 렌더러
+            // --- 이용자 선택기 렌더러 ---
             const renderUserSelector = (label, singleSelect = false) => (
                 <div>
-                    <div className="flex justify-between items-center mb-2 flex-wrap gap-2">
-                        <label className="text-sm font-medium text-gray-700">{label}</label>
-                        {!singleSelect && (
-                            <div className="flex items-center gap-2 flex-wrap">
-                                {uniqueGroups.map(g => (
-                                    <button
-                                        key={g}
-                                        type="button"
-                                        onClick={() => toggleGroupSelection(g)}
-                                        className="text-xs px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200"
-                                    >
-                                        {g} 선택
-                                    </button>
-                                ))}
-                                <button
-                                    type="button"
-                                    onClick={selectAllUsers}
-                                    className="text-xs text-blue-600 font-medium hover:underline"
-                                >
-                                    {selectedUsers.length === users.length && users.length > 0 ? '전체 해제' : '전체 선택'}
-                                </button>
-                            </div>
+                    <div className="flex justify-between items-center mb-2 gap-2 flex-wrap">
+                        <label className="block text-sm font-medium text-gray-700">{label}</label>
+                        {!singleSelect && users.length > 0 && (
+                            <button type="button" onClick={selectAllUsers} className="text-xs text-blue-600 font-semibold hover:underline">
+                                {selectedUsers.length === users.length ? '전체 해제' : '전체 선택'}
+                            </button>
                         )}
                     </div>
+                    {!singleSelect && uniqueGroups.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mb-2">
+                            {uniqueGroups.map(g => (
+                                <button
+                                    key={g}
+                                    type="button"
+                                    onClick={() => toggleGroupSelection(g)}
+                                    className="px-2 py-0.5 text-xs rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100"
+                                >
+                                    {g} 선택/해제
+                                </button>
+                            ))}
+                        </div>
+                    )}
                     {users.length === 0 ? (
                         <div className="p-4 bg-yellow-50 text-yellow-700 rounded-lg text-sm">
                             먼저 홈 화면에서 이용자를 등록해주세요.
                         </div>
                     ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-60 overflow-y-auto border p-2 rounded-lg bg-gray-50">
-                            {users.map(u => (
-                                <div
-                                    key={u.id}
-                                    onClick={() => toggleUserSelection(u.id, singleSelect)}
-                                    className={`cursor-pointer p-2 rounded border flex items-center gap-2 select-none transition-colors ${
-                                        selectedUsers.includes(u.id)
-                                            ? 'bg-blue-100 border-blue-300 text-blue-800'
-                                            : 'bg-white border-gray-200 hover:border-blue-300'
-                                    }`}
-                                >
-                                    <div className={`w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center ${
-                                        selectedUsers.includes(u.id) ? 'bg-blue-500 border-blue-500' : 'bg-white border-gray-300'
-                                    }`}>
-                                        {selectedUsers.includes(u.id) && <Check size={10} className="text-white" />}
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-56 overflow-y-auto border p-2 rounded-lg bg-gray-50">
+                            {users.map(u => {
+                                const isSelected = selectedUsers.includes(u.id);
+                                return (
+                                    <div
+                                        key={u.id}
+                                        onClick={() => toggleUserSelection(u.id, singleSelect)}
+                                        className={`cursor-pointer p-2 rounded border flex items-center gap-2 select-none transition-colors ${
+                                            isSelected
+                                                ? 'bg-blue-100 border-blue-400 text-blue-900 font-medium'
+                                                : 'bg-white border-gray-200 hover:border-blue-300'
+                                        }`}
+                                    >
+                                        <div className={`w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center ${
+                                            isSelected ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-300'
+                                        }`}>
+                                            {isSelected && <Check size={10} className="text-white" />}
+                                        </div>
+                                        <span className="text-sm truncate">
+                                            {u.name}{u.group ? ` (${u.group})` : ''}
+                                        </span>
                                     </div>
-                                    <div className="truncate text-sm">
-                                        <span className="font-medium">{u.name}</span>
-                                        {u.group && <span className="text-xs text-gray-500 ml-1">({u.group})</span>}
-                                    </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     )}
                 </div>
             );
 
-            // --- 종료 화면 ---
+            // 종료 화면
             if (isAppClosed) {
                 return (
-                    <div className="min-h-screen bg-gray-900 flex flex-col items-center justify-center text-white p-4 text-center">
+                    <div className="min-h-screen bg-gray-900 flex flex-col items-center justify-center text-white p-6 text-center">
                         <Power size={64} className="mb-4 text-gray-400" />
-                        <h1 className="text-3xl font-bold mb-3">프로그램이 종료되었습니다.</h1>
-                        <p className="text-gray-400 mb-6">
-                            구글 시트('{GOOGLE_SHEET_NAME}') 저장 및 자동 백업 파일 생성이 완료되었습니다.
-                        </p>
+                        <h1 className="text-2xl font-bold mb-2">프로그램이 안전하게 종료되었습니다.</h1>
+                        <p className="text-gray-400 text-sm mb-6">구글 시트 저장 및 자동 백업 파일 생성이 완료되었습니다.</p>
                         <Button onClick={() => window.location.reload()}>다시 시작하기</Button>
                     </div>
                 );
             }
 
             return (
-                <div className="min-h-screen pb-10">
-                    {/* 종료 저장 진행 오버레이 */}
+                <div className="min-h-screen bg-gray-50 font-sans text-gray-900 pb-10">
                     {isExiting && (
-                        <div className="fixed inset-0 bg-black bg-opacity-60 z-[20000] flex items-center justify-center text-white">
-                            <div className="bg-gray-800 px-8 py-6 rounded-xl shadow-2xl text-center">
-                                <Cloud size={36} className="mx-auto mb-3 text-blue-400 animate-pulse" />
-                                <p className="text-lg font-bold">구글 시트('{GOOGLE_SHEET_NAME}')에 저장 중입니다...</p>
-                            </div>
+                        <div className="fixed inset-0 bg-black bg-opacity-60 z-[10001] flex items-center justify-center text-white font-bold">
+                            데이터 저장 및 자동 백업 중입니다...
                         </div>
                     )}
 
                     <div className="no-print">
-                        {/* 상단 네비게이션 */}
-                        <nav className="bg-white border-b sticky top-0 z-10 px-4 py-3 shadow-sm">
-                            <div className="max-w-full mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
-                                <div className="flex items-center gap-2">
+                        <nav className="bg-white border-b border-gray-200 sticky top-0 z-20 px-4 md:px-6 py-3 shadow-sm">
+                            <div className="max-w-full mx-auto flex flex-col xl:flex-row justify-between items-center gap-3">
+                                <div className="flex items-center gap-2.5">
                                     <div className="bg-blue-600 p-2 rounded-lg text-white">
                                         <Wallet size={22} />
                                     </div>
-                                    <h1 className="text-xl font-bold text-gray-800">동광복지재단 금전출납부</h1>
+                                    <div>
+                                        <h1 className="text-lg font-bold text-gray-800 leading-tight">동광복지재단 금전출납부</h1>
+                                        <p className="text-[11px] text-gray-500">월별 이월 출납 · 구글 시트 자동 동기화</p>
+                                    </div>
                                 </div>
 
-                                <div className="flex items-center gap-2 flex-wrap justify-end">
-                                    {/* 구글 시트 동기화 상태 & 수동 저장 / 불러오기 / 연동코드 버튼 */}
-                                    <div className="flex items-center gap-1">
+                                <div className="flex items-center gap-2 flex-wrap justify-center xl:justify-end">
+                                    {/* 구글 시트 자동 동기화 상태 & 수동 저장 / 불러오기 / 연동코드 버튼 */}
+                                    <div className="flex items-center gap-1 flex-wrap">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                const next = !autoSyncEnabled;
+                                                setAutoSyncEnabled(next);
+                                                if (next) syncFromGoogleSheets({ isStartup: false });
+                                            }}
+                                            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                                                autoSyncEnabled
+                                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
+                                                    : 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
+                                            }`}
+                                            title="자동 동기화 켜기/끄기 (변경 시 자동 저장 + 30초마다 최신 데이터 확인)"
+                                        >
+                                            자동동기화 {autoSyncEnabled ? 'ON' : 'OFF'}
+                                        </button>
                                         <button
                                             type="button"
                                             onClick={() => saveToGoogleSheets(users, transactions, true)}
                                             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-                                                syncStatus === 'saving'
+                                                syncStatus === 'saving' || syncStatus === 'loading'
                                                     ? 'bg-blue-50 text-blue-700 border-blue-200'
                                                     : syncStatus === 'saved'
                                                         ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100'
@@ -2517,11 +2579,12 @@
                                             }`}
                                             title={syncErrorMsg || `클릭 시 구글 시트('${GOOGLE_SHEET_NAME}')에 즉시 저장`}
                                         >
-                                            <Cloud size={15} />
+                                            <Cloud size={15} className={syncStatus === 'saving' || syncStatus === 'loading' ? 'animate-pulse' : ''} />
                                             <span>
-                                                {syncStatus === 'saving' && '시트 통신 중...'}
-                                                {syncStatus === 'saved' && `시트 저장됨 (${lastSyncedAt})`}
-                                                {syncStatus === 'error' && '시트 저장 실패 (클릭해 확인)'}
+                                                {syncStatus === 'loading' && '시트 불러오는 중...'}
+                                                {syncStatus === 'saving' && '시트 저장 중...'}
+                                                {syncStatus === 'saved' && `동기화됨 (${lastSyncedAt})`}
+                                                {syncStatus === 'error' && '시트 동기화 실패 (클릭해 확인)'}
                                                 {syncStatus === 'idle' && `구글 시트(${GOOGLE_SHEET_NAME}) 저장`}
                                             </span>
                                         </button>
@@ -2529,7 +2592,7 @@
                                             type="button"
                                             onClick={loadFromGoogleSheets}
                                             className="px-2.5 py-1.5 rounded-lg text-xs font-medium border bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
-                                            title={`구글 시트('${GOOGLE_SHEET_NAME}')에서 데이터 불러오기`}
+                                            title={`구글 시트('${GOOGLE_SHEET_NAME}')에서 데이터 수동 불러오기`}
                                         >
                                             불러오기
                                         </button>
