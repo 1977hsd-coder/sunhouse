@@ -221,6 +221,61 @@
             return false;
         };
 
+        // --- 수입/지출 '구분' 기본 항목 및 자동 분류 키워드 ---
+        const DEFAULT_CATEGORIES = {
+            income: ['용돈', '급여/수당', '후원금', '이월/입금', '이자/환급', '기타수입'],
+            expense: ['간식', '식품', '식사/외식', '생필품', '의료/건강', '의류/미용', '교통/문화', '통신/공과금', '기타지출']
+        };
+
+        const CATEGORY_KEYWORDS = {
+            income: [
+                { category: '이월/입금', keywords: ['이월', '기초', '전월'] },
+                { category: '용돈', keywords: ['용돈', '생활비', '개인비'] },
+                { category: '급여/수당', keywords: ['급여', '월급', '수당', '연금', '생계', '장애', '지원금', '근로', '임금', '보조금'] },
+                { category: '후원금', keywords: ['후원', '기부', '선물', '축하', '찬조'] },
+                { category: '이자/환급', keywords: ['이자', '환급', '캐시백', '배당', '포인트', '할인'] }
+            ],
+            expense: [
+                { category: '간식', keywords: ['견과', '견과류', '아몬드', '호두', '땅콩', '간식', '과자', '쿠키', '스낵', '빵', '베이커리', '케이크', '떡', '음료', '커피', '카페', '라떼', '주스', '우유', '요거트', '요구르트', '아이스크림', '젤리', '사탕', '초콜릿', '과일', '사과', '바나나', '귤', '딸기', '포도', '수박', '참외', '붕어빵', '호떡', '핫바', '어묵'] },
+                { category: '식품', keywords: ['나또', '연두부', '두부', '식품', '식재료', '반찬', '김치', '계란', '달걀', '쌀', '잡곡', '고기', '돼지', '소고기', '삼겹', '닭', '오리', '생선', '어류', '채소', '야채', '나물', '버섯', '라면', '국수', '소면', '국거리', '된장', '고추장', '간장', '참기름', '식용유', '장보기', '마트', '슈퍼', '식료품', '청국장', '미역', '김', '통조림', '참치', '햄', '소시지'] },
+                { category: '식사/외식', keywords: ['식사', '외식', '점심', '저녁', '아침', '식당', '밥', '치킨', '피자', '짜장', '짬뽕', '탕수육', '중식', '국밥', '냉면', '칼국수', '분식', '김밥', '떡볶이', '돈까스', '햄버거', '버거', '초밥', '고기집', '뷔페', '배달', '도시락', '회식'] },
+                { category: '의료/건강', keywords: ['병원', '약국', '약값', '의원', '치과', '한의원', '안과', '피부과', '내과', '정형외과', '진료', '치료', '건강', '영양제', '비타민', '마스크', '파스', '연고', '밴드', '검진', '의료'] },
+                { category: '생필품', keywords: ['생필품', '생활용품', '치약', '칫솔', '샴푸', '린스', '비누', '바디워시', '휴지', '화장지', '물티슈', '세제', '섬유유연제', '로션', '크림', '화장품', '수건', '다이소', '건전지', '면도기', '위생', '청소'] },
+                { category: '의류/미용', keywords: ['미용', '미용실', '이발', '파마', '염색', '네일', '옷', '의류', '신발', '운동화', '슬리퍼', '양말', '속옷', '바지', '티셔츠', '점퍼', '패딩', '코트', '모자', '세탁', '수선'] },
+                { category: '교통/문화', keywords: ['택시', '버스', '지하철', '기차', '교통', '주유', '주차', '영화', '나들이', '입장권', '여행', '문화', '체험', '노래방', '볼링', '도서', '책', '문구', '취미', '여가', '관람'] },
+                { category: '통신/공과금', keywords: ['통신', '휴대폰', '핸드폰', '전화', '인터넷', '요금', '공과금', '전기', '수도', '가스', '관리비', '보험', '수수료', '회비'] }
+            ]
+        };
+
+        const suggestCategory = (type, description, customCategories = DEFAULT_CATEGORIES) => {
+            const text = String(description || '').trim().toLowerCase();
+            const allowedList = (customCategories && Array.isArray(customCategories[type]) && customCategories[type].length > 0)
+                ? customCategories[type]
+                : DEFAULT_CATEGORIES[type];
+            const fallback = type === 'income'
+                ? (allowedList.includes('기타수입') ? '기타수입' : allowedList[allowedList.length - 1] || '기타수입')
+                : (allowedList.includes('기타지출') ? '기타지출' : allowedList[allowedList.length - 1] || '기타지출');
+
+            if (!text) return fallback;
+
+            // 사용자 정의 구분 이름이 내역에 직접 포함된 경우 우선 매칭
+            for (const cat of allowedList) {
+                if (cat && !cat.startsWith('기타') && text.includes(cat.toLowerCase())) {
+                    return cat;
+                }
+            }
+
+            // 키워드 사전 매칭
+            const rules = CATEGORY_KEYWORDS[type] || [];
+            for (const rule of rules) {
+                if (rule.keywords.some(kw => text.includes(kw.toLowerCase()))) {
+                    return allowedList.includes(rule.category) ? rule.category : fallback;
+                }
+            }
+
+            return fallback;
+        };
+
         const parseExcelDate = (val, fallbackYear, fallbackMonth, is1904 = false) => {
             if (val === null || val === undefined || val === '') return null;
 
@@ -657,8 +712,8 @@
                                     skippedInvalidCount += (bInc > 0 ? 1 : 0) + (bExp > 0 ? 1 : 0);
                                 } else {
                                     const finalBankDate = bankDateRes.dateStr || lastBankDate;
-                                    if (bInc > 0) parsedItems.push({ date: finalBankDate, type: 'income', method: 'bank', description: bankDescRaw, amount: bInc });
-                                    if (bExp > 0) parsedItems.push({ date: finalBankDate, type: 'expense', method: 'bank', description: bankDescRaw, amount: bExp });
+                                    if (bInc > 0) parsedItems.push({ date: finalBankDate, type: 'income', method: 'bank', description: bankDescRaw, amount: bInc, category: suggestCategory('income', bankDescRaw) });
+                                    if (bExp > 0) parsedItems.push({ date: finalBankDate, type: 'expense', method: 'bank', description: bankDescRaw, amount: bExp, category: suggestCategory('expense', bankDescRaw) });
                                 }
                             }
                         }
@@ -672,8 +727,8 @@
                                     skippedInvalidCount += (cInc > 0 ? 1 : 0) + (cExp > 0 ? 1 : 0);
                                 } else {
                                     const finalCashDate = cashDateRes.dateStr || lastCashDate;
-                                    if (cInc > 0) parsedItems.push({ date: finalCashDate, type: 'income', method: 'cash', description: cashDescRaw, amount: cInc });
-                                    if (cExp > 0) parsedItems.push({ date: finalCashDate, type: 'expense', method: 'cash', description: cashDescRaw, amount: cExp });
+                                    if (cInc > 0) parsedItems.push({ date: finalCashDate, type: 'income', method: 'cash', description: cashDescRaw, amount: cInc, category: suggestCategory('income', cashDescRaw) });
+                                    if (cExp > 0) parsedItems.push({ date: finalCashDate, type: 'expense', method: 'cash', description: cashDescRaw, amount: cExp, category: suggestCategory('expense', cashDescRaw) });
                                 }
                             }
                         }
@@ -715,8 +770,8 @@
                         const finalDesc = sharedDescRaw;
                         const finalDate = sharedRes.dateStr || lastSharedDate;
 
-                        if (inc > 0) parsedItems.push({ date: finalDate, type: 'income', method: rowMethod, description: finalDesc, amount: inc });
-                        if (exp > 0) parsedItems.push({ date: finalDate, type: 'expense', method: rowMethod, description: finalDesc, amount: exp });
+                        if (inc > 0) parsedItems.push({ date: finalDate, type: 'income', method: rowMethod, description: finalDesc, amount: inc, category: suggestCategory('income', finalDesc) });
+                        if (exp > 0) parsedItems.push({ date: finalDate, type: 'expense', method: rowMethod, description: finalDesc, amount: exp, category: suggestCategory('expense', finalDesc) });
                     }
                 }
             });
@@ -1193,10 +1248,21 @@
                 }
             });
 
-            const latestDataRef = useRef({ users, transactions });
+            // 수입/지출 '구분' 항목 상태 (로컬 스토리지 연동)
+            const [categories, setCategories] = useState(() => {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem('mm_categories'));
+                    if (parsed && Array.isArray(parsed.income) && Array.isArray(parsed.expense)) {
+                        return parsed;
+                    }
+                } catch {}
+                return DEFAULT_CATEGORIES;
+            });
+
+            const latestDataRef = useRef({ users, transactions, categories });
             useEffect(() => {
-                latestDataRef.current = { users, transactions };
-            }, [users, transactions]);
+                latestDataRef.current = { users, transactions, categories };
+            }, [users, transactions, categories]);
 
             // 로컬 스토리지 자동 저장
             useEffect(() => {
@@ -1207,12 +1273,19 @@
                 try { localStorage.setItem('mm_transactions', JSON.stringify(transactions)); } catch {}
             }, [transactions]);
 
+            useEffect(() => {
+                try { localStorage.setItem('mm_categories', JSON.stringify(categories)); } catch {}
+            }, [categories]);
+
             // UI 및 폼 상태
             const [showPreview, setShowPreview] = useState(false);
             const printContentRef = useRef(null);
             const fileInputRef = useRef(null);
             const excelInputRef = useRef(null);
             const [excelImportModal, setExcelImportModal] = useState(null);
+            const [showCategoryModal, setShowCategoryModal] = useState(false);
+            const [newCategoryType, setNewCategoryType] = useState('expense');
+            const [newCategoryName, setNewCategoryName] = useState('');
 
             const [dialogConfig, setDialogConfig] = useState({
                 isOpen: false,
@@ -1232,6 +1305,8 @@
             const [transDesc, setTransDesc] = useState('');
             const [transAmount, setTransAmount] = useState('');
             const [transMethod, setTransMethod] = useState('bank');
+            const [transCategory, setTransCategory] = useState('');
+            const [isManualCategory, setIsManualCategory] = useState(false);
             const [selectedUsers, setSelectedUsers] = useState([]);
             const [inlineEditId, setInlineEditId] = useState(null);
             const [listSearch, setListSearch] = useState('');
@@ -1240,9 +1315,11 @@
             const [isEditModalOpen, setIsEditModalOpen] = useState(false);
             const [editingItem, setEditingItem] = useState(null);
 
-            // 조회 / 인쇄 필터 상태 (연도 + 1월~12월 체크)
+            // 조회 / 인쇄 필터 상태 (연도 + 1월~12월 체크 + 구분 필터/결산)
             const [reportMode, setReportMode] = useState('all'); // 'all' | 'user'
             const [filterUser, setFilterUser] = useState('all');
+            const [filterCategory, setFilterCategory] = useState('all');
+            const [showSettlement, setShowSettlement] = useState(true);
             const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
             const [selectedMonths, setSelectedMonths] = useState(() => [new Date().getMonth() + 1]);
             const [checkedIds, setCheckedIds] = useState([]);
@@ -1253,7 +1330,7 @@
                 return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
             };
 
-            const saveToGoogleSheets = async (currentUsers = users, currentTx = transactions, showNotice = false) => {
+            const saveToGoogleSheets = async (currentUsers = users, currentTx = transactions, showNotice = false, currentCategories = categories) => {
                 isSyncingRef.current = true;
                 setSyncStatus('saving');
                 setSyncErrorMsg('');
@@ -1266,7 +1343,8 @@
                         data: {
                             savedAt: nowIso,
                             users: currentUsers,
-                            transactions: currentTx
+                            transactions: currentTx,
+                            categories: currentCategories
                         }
                     };
 
@@ -1335,6 +1413,9 @@
                     const loadedUsers = Array.isArray(parsed.users) ? parsed.users : [];
                     const rawLoadedTx = Array.isArray(parsed.transactions) ? parsed.transactions : [];
                     const loadedTx = rawLoadedTx.filter(t => t && !isInvalidDescription(t.description));
+                    const loadedCategories = (parsed.categories && Array.isArray(parsed.categories.income) && Array.isArray(parsed.categories.expense))
+                        ? parsed.categories
+                        : null;
                     const remoteSavedAt = parsed.savedAt || '';
                     const localSavedAt = lastKnownSavedAtRef.current;
                     const localUsers = latestDataRef.current.users;
@@ -1352,6 +1433,7 @@
                             skipNextAutoSaveRef.current = true;
                             setUsers(loadedUsers);
                             setTransactions(loadedTx);
+                            if (loadedCategories) setCategories(loadedCategories);
                             if (remoteSavedAt) {
                                 lastKnownSavedAtRef.current = remoteSavedAt;
                                 try { localStorage.setItem('mm_saved_at', remoteSavedAt); } catch {}
@@ -1361,7 +1443,7 @@
                         // 시트가 비어있고 로컬에 데이터가 있으면 초기 업로드 예약
                         isSyncingRef.current = false;
                         isInitialSyncDoneRef.current = true;
-                        await saveToGoogleSheets(localUsers, localTx, false);
+                        await saveToGoogleSheets(localUsers, localTx, false, latestDataRef.current.categories);
                         return;
                     }
 
@@ -1400,6 +1482,9 @@
                     const loadedUsers = Array.isArray(parsed.users) ? parsed.users : [];
                     const rawLoadedTx = Array.isArray(parsed.transactions) ? parsed.transactions : [];
                     const loadedTx = rawLoadedTx.filter(t => t && !isInvalidDescription(t.description));
+                    const loadedCategories = (parsed.categories && Array.isArray(parsed.categories.income) && Array.isArray(parsed.categories.expense))
+                        ? parsed.categories
+                        : null;
                     const remoteSavedAt = parsed.savedAt || '';
                     const removedInvalidCount = rawLoadedTx.length - loadedTx.length;
                     setLastSyncedAt(formatNowTime());
@@ -1413,6 +1498,7 @@
                             skipNextAutoSaveRef.current = true;
                             setUsers(loadedUsers);
                             setTransactions(loadedTx);
+                            if (loadedCategories) setCategories(loadedCategories);
                             if (remoteSavedAt) {
                                 lastKnownSavedAtRef.current = remoteSavedAt;
                                 try { localStorage.setItem('mm_saved_at', remoteSavedAt); } catch {}
@@ -1463,7 +1549,7 @@
                 if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
                 saveTimerRef.current = setTimeout(() => {
                     saveTimerRef.current = null;
-                    saveToGoogleSheets(users, transactions, false);
+                    saveToGoogleSheets(users, transactions, false, categories);
                 }, 1200);
 
                 return () => {
@@ -1472,7 +1558,7 @@
                         saveTimerRef.current = null;
                     }
                 };
-            }, [users, transactions, autoSyncEnabled]);
+            }, [users, transactions, categories, autoSyncEnabled]);
 
             // 3) 30초 주기 및 브라우저 창 복귀 시 자동 동기화
             useEffect(() => {
@@ -1570,7 +1656,7 @@
                 const prefix = isAuto ? '자동백업' : '백업';
                 const filename = `동광복지재단_${prefix}_${dateStr}_${timeStr}.json`;
 
-                const data = { users, transactions, exportDate: now.toISOString() };
+                const data = { users, transactions, categories, exportDate: now.toISOString() };
                 const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
@@ -1620,6 +1706,9 @@
                                 () => {
                                     setUsers(parsed.users);
                                     setTransactions(cleanedTx);
+                                    if (parsed.categories && Array.isArray(parsed.categories.income) && Array.isArray(parsed.categories.expense)) {
+                                        setCategories(parsed.categories);
+                                    }
                                     showAlert('백업 데이터 복구가 완료되었습니다.');
                                 }
                             );
@@ -1733,6 +1822,7 @@
                                 date: carryDate,
                                 type: 'income',
                                 method: 'bank',
+                                category: suggestCategory('income', desc, categories),
                                 description: desc,
                                 amount: carry.bank,
                                 totalAmount: carry.bank,
@@ -1751,6 +1841,7 @@
                                 date: carryDate,
                                 type: 'income',
                                 method: 'cash',
+                                category: suggestCategory('income', desc, categories),
                                 description: desc,
                                 amount: carry.cash,
                                 totalAmount: carry.cash,
@@ -1775,12 +1866,14 @@
                     }
                     existingKeys.add(key);
 
+                    const autoCat = item.category || suggestCategory(item.type, item.description, categories);
                     if (item.type === 'income') {
                         newEntries.push({
                             id: baseId + (++idxCounter),
                             date: item.date,
                             type: 'income',
                             method: item.method,
+                            category: autoCat,
                             description: item.description,
                             amount: item.amount,
                             totalAmount: item.amount,
@@ -1793,6 +1886,7 @@
                             date: item.date,
                             type: 'expense',
                             method: item.method,
+                            category: autoCat,
                             description: item.description,
                             amount: item.amount,
                             totalAmount: item.amount,
@@ -1895,9 +1989,211 @@
                     window.XLSX.utils.book_append_sheet(wb, ws, `${ledger.month}월`);
                 });
 
+                // 구분별 수입·지출 결산 시트 추가
+                const settlementAoa = [
+                    [`동광복지재단 구분별 수입·지출 결산서 (${selectedYear}년 ${selectedMonths.map(m => `${m}월`).join(', ')})`],
+                    ['조회 대상', currentTargetName, '작성일', formatLocalDate(new Date())],
+                    [],
+                    ['[수입 구분별 결산]'],
+                    ['구분', '건수', '통장', '현금', '합계', '비중(%)'],
+                    ...categorySettlement.incomeRows.map(r => [r.category, r.count, r.bank, r.cash, r.total, `${r.ratio}%`]),
+                    ['수입 합계', categorySettlement.incomeTotals.count, categorySettlement.incomeTotals.bank, categorySettlement.incomeTotals.cash, categorySettlement.incomeTotals.total, '100%'],
+                    [],
+                    ['[지출 구분별 결산]'],
+                    ['구분', '건수', '카드(통장)', '현금', '합계', '비중(%)'],
+                    ...categorySettlement.expenseRows.map(r => [r.category, r.count, r.bank, r.cash, r.total, `${r.ratio}%`]),
+                    ['지출 합계', categorySettlement.expenseTotals.count, categorySettlement.expenseTotals.bank, categorySettlement.expenseTotals.cash, categorySettlement.expenseTotals.total, '100%']
+                ];
+                const settlementWs = window.XLSX.utils.aoa_to_sheet(settlementAoa);
+                settlementWs['!cols'] = [
+                    { wch: 16 }, { wch: 8 }, { wch: 14 }, { wch: 14 }, { wch: 15 }, { wch: 10 }
+                ];
+                window.XLSX.utils.book_append_sheet(wb, settlementWs, '구분별_결산');
+
                 const safeTarget = (targetObj ? targetObj.name : '전체').replace(/[\\/:*?"<>|]/g, '');
                 const fileName = `${safeTarget}_금전출납부_${selectedYear}년.xlsx`;
                 window.XLSX.writeFile(wb, fileName);
+            };
+
+            // --- 구분별 결산서 전용 팝업 인쇄 ---
+            const handlePrintSettlement = () => {
+                if (monthlyLedgers.length === 0) {
+                    showAlert('결산할 월을 1개 이상 체크해주세요.');
+                    return;
+                }
+                const printWindow = window.open('', '_blank', 'width=1000,height=850');
+                if (!printWindow) {
+                    showAlert('팝업 차단이 감지되었습니다.\n팝업을 허용한 뒤 다시 시도해주세요.');
+                    return;
+                }
+                const monthLabel = selectedMonths.map(m => `${m}월`).join(', ');
+                const makeTableRows = (rows) => rows.length === 0
+                    ? `<tr><td colspan="6" style="padding:16px;text-align:center;color:#999;border:1px solid #d1d5db;">해당 내역이 없습니다.</td></tr>`
+                    : rows.map(r => `
+                        <tr>
+                            <td style="padding:7px 10px;border:1px solid #d1d5db;font-weight:600;">${r.category}</td>
+                            <td style="padding:7px 10px;border:1px solid #d1d5db;text-align:center;">${r.count}건</td>
+                            <td style="padding:7px 10px;border:1px solid #d1d5db;text-align:right;color:#1d4ed8;">${formatCurrency(r.bank)}</td>
+                            <td style="padding:7px 10px;border:1px solid #d1d5db;text-align:right;color:#a16207;">${formatCurrency(r.cash)}</td>
+                            <td style="padding:7px 10px;border:1px solid #d1d5db;text-align:right;font-weight:700;">${formatCurrency(r.total)}</td>
+                            <td style="padding:7px 10px;border:1px solid #d1d5db;text-align:right;">${r.ratio}%</td>
+                        </tr>
+                    `).join('');
+
+                printWindow.document.open();
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html lang="ko">
+                    <head>
+                        <meta charset="UTF-8" />
+                        <title>동광복지재단 구분별 수입·지출 결산서</title>
+                        <style>
+                            @page { size: A4 portrait; margin: 14mm; }
+                            body { font-family: sans-serif; color: #111827; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                            h1 { font-size: 22px; margin: 0 0 4px 0; }
+                            h2 { font-size: 15px; margin: 20px 0 8px 0; padding-bottom: 4px; border-bottom: 2px solid #374151; }
+                            table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+                            th { background: #f3f4f6; padding: 8px 10px; border: 1px solid #d1d5db; }
+                            .meta { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 14px; font-size: 13px; }
+                            .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+                            .box { border: 1px solid #d1d5db; border-radius: 6px; padding: 10px; text-align: center; background: #f9fafb; }
+                            .box-title { font-size: 11.5px; color: #4b5563; }
+                            .box-val { font-size: 17px; font-weight: 700; margin-top: 4px; }
+                        </style>
+                    </head>
+                    <body onload="setTimeout(function(){ window.print(); }, 400)">
+                        <div class="meta">
+                            <div>
+                                <h1>동광복지재단 구분별 수입·지출 결산서</h1>
+                                <div style="color:#4b5563;">조회 기간: ${selectedYear}년 ${monthLabel}</div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div><strong>조회 대상:</strong> ${currentTargetName}</div>
+                                <div style="color:#6b7280;font-size:11.5px;">출력일: ${formatLocalDate(new Date())}</div>
+                            </div>
+                        </div>
+
+                        <div class="summary">
+                            <div class="box" style="background:#f0fdf4;">
+                                <div class="box-title">선택 기간 총 수입</div>
+                                <div class="box-val" style="color:#15803d;">${formatCurrency(categorySettlement.incomeTotals.total)}</div>
+                            </div>
+                            <div class="box" style="background:#fef2f2;">
+                                <div class="box-title">선택 기간 총 지출</div>
+                                <div class="box-val" style="color:#b91c1c;">${formatCurrency(categorySettlement.expenseTotals.total)}</div>
+                            </div>
+                            <div class="box" style="background:#eff6ff;">
+                                <div class="box-title">기간 순증감 (수입-지출)</div>
+                                <div class="box-val" style="color:#1d4ed8;">${formatCurrency(categorySettlement.incomeTotals.total - categorySettlement.expenseTotals.total)}</div>
+                            </div>
+                        </div>
+
+                        <h2 style="color:#15803d;border-color:#15803d;">1. 수입 구분별 결산</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">구분</th>
+                                    <th style="width:64px;">건수</th>
+                                    <th style="width:120px;text-align:right;">통장</th>
+                                    <th style="width:120px;text-align:right;">현금</th>
+                                    <th style="width:130px;text-align:right;">합계</th>
+                                    <th style="width:72px;text-align:right;">비중</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${makeTableRows(categorySettlement.incomeRows)}
+                                <tr style="background:#f0fdf4;font-weight:700;">
+                                    <td style="padding:8px 10px;border:1px solid #d1d5db;">수입 합계</td>
+                                    <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:center;">${categorySettlement.incomeTotals.count}건</td>
+                                    <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right;">${formatCurrency(categorySettlement.incomeTotals.bank)}</td>
+                                    <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right;">${formatCurrency(categorySettlement.incomeTotals.cash)}</td>
+                                    <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right;">${formatCurrency(categorySettlement.incomeTotals.total)}</td>
+                                    <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right;">100%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h2 style="color:#b91c1c;border-color:#b91c1c;">2. 지출 구분별 결산</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">구분</th>
+                                    <th style="width:64px;">건수</th>
+                                    <th style="width:120px;text-align:right;">카드(통장)</th>
+                                    <th style="width:120px;text-align:right;">현금</th>
+                                    <th style="width:130px;text-align:right;">합계</th>
+                                    <th style="width:72px;text-align:right;">비중</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${makeTableRows(categorySettlement.expenseRows)}
+                                <tr style="background:#fef2f2;font-weight:700;">
+                                    <td style="padding:8px 10px;border:1px solid #d1d5db;">지출 합계</td>
+                                    <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:center;">${categorySettlement.expenseTotals.count}건</td>
+                                    <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right;">${formatCurrency(categorySettlement.expenseTotals.bank)}</td>
+                                    <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right;">${formatCurrency(categorySettlement.expenseTotals.cash)}</td>
+                                    <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right;">${formatCurrency(categorySettlement.expenseTotals.total)}</td>
+                                    <td style="padding:8px 10px;border:1px solid #d1d5db;text-align:right;">100%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+            };
+
+            // --- 구분 항목 관리 및 일괄 자동 분류 ---
+            const addCategoryItem = () => {
+                const trimmed = newCategoryName.trim();
+                if (!trimmed) {
+                    showAlert('추가할 구분 이름을 입력해주세요.');
+                    return;
+                }
+                const list = categories[newCategoryType] || [];
+                if (list.includes(trimmed)) {
+                    showAlert('이미 등록된 구분 이름입니다.');
+                    return;
+                }
+                setCategories(prev => ({
+                    ...prev,
+                    [newCategoryType]: [...(prev[newCategoryType] || []), trimmed]
+                }));
+                setNewCategoryName('');
+            };
+
+            const removeCategoryItem = (type, name) => {
+                const list = categories[type] || [];
+                if (list.length <= 1) {
+                    showAlert('최소 1개 이상의 구분 항목이 필요합니다.');
+                    return;
+                }
+                showConfirm(`'${name}' 구분을 삭제하시겠습니까?\n기존 거래에 지정된 이름은 그대로 유지됩니다.`, () => {
+                    setCategories(prev => ({
+                        ...prev,
+                        [type]: (prev[type] || []).filter(c => c !== name)
+                    }));
+                });
+            };
+
+            const autoClassifyTransactions = (onlyUnclassified = true) => {
+                let changedCount = 0;
+                const updated = transactions.map(t => {
+                    const hasValidCat = t.category && t.category !== '미분류' && !t.category.startsWith('기타');
+                    if (onlyUnclassified && hasValidCat) return t;
+                    const nextCat = suggestCategory(t.type, t.description, categories);
+                    if (nextCat !== t.category) {
+                        changedCount++;
+                        return { ...t, category: nextCat };
+                    }
+                    return t;
+                });
+                if (changedCount === 0) {
+                    showAlert('자동 분류할 대상 거래가 없습니다. (이미 모두 분류되어 있습니다.)');
+                    return;
+                }
+                setTransactions(updated);
+                showAlert(`총 ${changedCount}건의 거래 내역이 키워드 기준으로 자동 분류되었습니다.\n(예: 견과류→간식, 나또·연두부→식품)`);
             };
 
             // --- 팝업 인쇄 ---
@@ -1959,8 +2255,17 @@
             const resetForm = () => {
                 setTransDesc('');
                 setTransAmount('');
+                setTransCategory('');
+                setIsManualCategory(false);
                 setSelectedUsers([]);
                 setInlineEditId(null);
+            };
+
+            const handleDescChange = (val, type) => {
+                setTransDesc(val);
+                if (!isManualCategory) {
+                    setTransCategory(suggestCategory(type, val, categories));
+                }
             };
 
             const handleTabChange = (tabId) => {
@@ -2017,7 +2322,7 @@
             // --- 수입 / 지출 등록 및 인라인 수정 ---
             const handleIncomeSubmit = () => {
                 if (isInvalidDescription(transDesc)) {
-                    showAlert('내역이 비어 있거나 숫자만 입력된 경우 등록할 수 없습니다.\n올바른 내역을 입력해주세요.');
+                    showAlert('수입 내역이 비어 있거나 숫자만 입력된 경우 등록할 수 없습니다.\n올바른 내역을 입력해주세요.');
                     return;
                 }
                 const amountVal = parseInt(transAmount, 10);
@@ -2025,12 +2330,14 @@
                     showAlert('금액과 대상 이용자를 올바르게 선택해주세요.');
                     return;
                 }
+                const finalCategory = (transCategory || '').trim() || suggestCategory('income', transDesc, categories);
 
                 if (inlineEditId !== null) {
                     setTransactions(prev => prev.map(t => t.id === inlineEditId ? {
                         ...t,
                         date: transDate,
                         method: transMethod,
+                        category: finalCategory,
                         description: transDesc.trim(),
                         amount: amountVal,
                         totalAmount: amountVal,
@@ -2048,6 +2355,7 @@
                     date: transDate,
                     type: 'income',
                     method: transMethod,
+                    category: finalCategory,
                     description: transDesc.trim(),
                     amount: amountVal,
                     totalAmount: amountVal,
@@ -2056,7 +2364,7 @@
                 }));
                 setTransactions(prev => [...newItems, ...prev]);
                 resetForm();
-                showAlert(`${selectedUsers.length}명의 수입이 일괄 등록되었습니다.`);
+                showAlert(`${selectedUsers.length}명의 수입이 일괄 등록되었습니다. (구분: ${finalCategory})`);
             };
 
             const handleExpenseSubmit = () => {
@@ -2071,12 +2379,14 @@
                 }
                 const cnt = selectedUsers.length;
                 const splitAmount = Math.floor(totalVal / cnt);
+                const finalCategory = (transCategory || '').trim() || suggestCategory('expense', transDesc, categories);
 
                 if (inlineEditId !== null) {
                     setTransactions(prev => prev.map(t => t.id === inlineEditId ? {
                         ...t,
                         date: transDate,
                         method: transMethod,
+                        category: finalCategory,
                         description: transDesc.trim(),
                         amount: splitAmount,
                         totalAmount: totalVal,
@@ -2093,6 +2403,7 @@
                     date: transDate,
                     type: 'expense',
                     method: transMethod,
+                    category: finalCategory,
                     description: transDesc.trim(),
                     amount: splitAmount,
                     totalAmount: totalVal,
@@ -2101,7 +2412,7 @@
                 };
                 setTransactions(prev => [newTx, ...prev]);
                 resetForm();
-                showAlert(`지출이 등록되었습니다. (${cnt}명 참여, 1인당 ${formatCurrency(splitAmount)})`);
+                showAlert(`지출이 등록되었습니다. (구분: ${finalCategory} · ${cnt}명 참여, 1인당 ${formatCurrency(splitAmount)})`);
             };
 
             const startInlineEdit = (t) => {
@@ -2109,6 +2420,8 @@
                 setTransDate(t.date);
                 setTransMethod(t.method || 'bank');
                 setTransDesc(t.description);
+                setTransCategory(t.category || suggestCategory(t.type, t.description, categories));
+                setIsManualCategory(true);
                 setTransAmount(String(t.type === 'expense' ? t.totalAmount : t.amount));
                 setSelectedUsers(t.type === 'expense' ? [...(t.involvedUserIds || [])] : [t.userId]);
             };
@@ -2126,6 +2439,7 @@
                 setEditingItem({
                     ...t,
                     method: t.method || 'bank',
+                    category: t.category || suggestCategory(t.type, t.description, categories),
                     editAmount: String(t.type === 'expense' ? t.totalAmount : t.amount),
                     editUsers: t.type === 'expense' ? [...(t.involvedUserIds || [])] : [t.userId]
                 });
@@ -2159,7 +2473,8 @@
                 let updated = {
                     ...editingItem,
                     description: editingItem.description.trim(),
-                    method: editingItem.method || 'bank'
+                    method: editingItem.method || 'bank',
+                    category: (editingItem.category || '').trim() || suggestCategory(editingItem.type, editingItem.description, categories)
                 };
                 if (editingItem.type === 'income') {
                     updated.amount = total;
@@ -2291,6 +2606,7 @@
                         if (!q) return true;
                         return (
                             (t.description || '').toLowerCase().includes(q) ||
+                            (t.category || '').toLowerCase().includes(q) ||
                             (t.date || '').includes(q) ||
                             getUserDisplay(t.userId).toLowerCase().includes(q)
                         );
@@ -2306,6 +2622,7 @@
                         if (!q) return true;
                         return (
                             (t.description || '').toLowerCase().includes(q) ||
+                            (t.category || '').toLowerCase().includes(q) ||
                             (t.date || '').includes(q) ||
                             getInvolvedSummary(t.involvedUserIds).toLowerCase().includes(q)
                         );
@@ -2453,6 +2770,97 @@
                     totalBalance: last.stats.totalBalance
                 };
             }, [monthlyLedgers]);
+
+            // --- 구분별 수입·지출 결산 계산 ---
+            const categorySettlement = useMemo(() => {
+                const incomeMap = {};
+                const expenseMap = {};
+                const incomeTotals = { count: 0, bank: 0, cash: 0, total: 0 };
+                const expenseTotals = { count: 0, bank: 0, cash: 0, total: 0 };
+
+                monthlyLedgers.forEach(ledger => {
+                    ledger.transactions.forEach(t => {
+                        const cat = (t.category && t.category.trim()) || suggestCategory(t.type, t.description, categories);
+                        const method = (t.method || 'bank') === 'cash' ? 'cash' : 'bank';
+                        const amt = t.displayAmount || 0;
+                        const targetMap = t.type === 'income' ? incomeMap : expenseMap;
+                        const targetTotals = t.type === 'income' ? incomeTotals : expenseTotals;
+
+                        if (!targetMap[cat]) {
+                            targetMap[cat] = { category: cat, count: 0, bank: 0, cash: 0, total: 0 };
+                        }
+                        targetMap[cat].count += 1;
+                        targetMap[cat][method] += amt;
+                        targetMap[cat].total += amt;
+
+                        targetTotals.count += 1;
+                        targetTotals[method] += amt;
+                        targetTotals.total += amt;
+                    });
+                });
+
+                const buildRows = (mapObj, totalSum) => Object.values(mapObj)
+                    .sort((a, b) => b.total - a.total)
+                    .map(row => ({
+                        ...row,
+                        ratio: totalSum > 0 ? Math.round((row.total / totalSum) * 1000) / 10 : 0
+                    }));
+
+                return {
+                    incomeRows: buildRows(incomeMap, incomeTotals.total),
+                    expenseRows: buildRows(expenseMap, expenseTotals.total),
+                    incomeTotals,
+                    expenseTotals
+                };
+            }, [monthlyLedgers, categories]);
+
+            // --- 구분 선택기 렌더러 (수입/지출 폼 공통) ---
+            const renderCategorySelector = (type) => {
+                const list = categories[type] || DEFAULT_CATEGORIES[type];
+                const currentCat = transCategory || suggestCategory(type, transDesc, categories);
+                return (
+                    <div className="mb-4">
+                        <div className="flex justify-between items-center mb-1.5">
+                            <label className="block text-sm font-medium text-gray-700">
+                                구분 (분류)
+                                {!isManualCategory && transDesc.trim() && (
+                                    <span className="ml-2 text-[11px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">
+                                        자동 추천
+                                    </span>
+                                )}
+                            </label>
+                            <button
+                                type="button"
+                                onClick={() => { setNewCategoryType(type); setShowCategoryModal(true); }}
+                                className="text-xs text-indigo-600 font-semibold hover:underline"
+                            >
+                                + 구분 관리
+                            </button>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                            {list.map(cat => {
+                                const active = currentCat === cat;
+                                return (
+                                    <button
+                                        key={cat}
+                                        type="button"
+                                        onClick={() => { setTransCategory(cat); setIsManualCategory(true); }}
+                                        className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                                            active
+                                                ? (type === 'income'
+                                                    ? 'bg-green-600 text-white border-green-600 shadow-sm'
+                                                    : 'bg-purple-600 text-white border-purple-600 shadow-sm')
+                                                : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                        }`}
+                                    >
+                                        {cat}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                );
+            };
 
             // --- 이용자 선택기 렌더러 ---
             const renderUserSelector = (label, singleSelect = false) => (
@@ -2802,7 +3210,8 @@
                                                 </div>
                                                 <Input type="date" label="날짜" value={transDate} onChange={e => setTransDate(e.target.value)} />
                                                 <MethodSelector value={transMethod} onChange={setTransMethod} bankLabel="통장" />
-                                                <Input label="내역" value={transDesc} onChange={e => setTransDesc(e.target.value)} placeholder="예: 3월 용돈 입금" />
+                                                <Input label="내역" value={transDesc} onChange={e => handleDescChange(e.target.value, 'income')} placeholder="예: 3월 용돈 입금" />
+                                                {renderCategorySelector('income')}
                                                 <Input type="number" label={inlineEditId !== null ? "금액" : "금액 (1인당)"} value={transAmount} onChange={e => setTransAmount(e.target.value)} placeholder="0" />
                                                 {renderUserSelector(
                                                     inlineEditId !== null
@@ -2908,6 +3317,9 @@
                                                                             }`}>
                                                                                 {(t.method || 'bank') === 'bank' ? '통장' : '현금'}
                                                                             </span>
+                                                                            <span className="text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200 font-semibold">
+                                                                                {t.category || suggestCategory('income', t.description, categories)}
+                                                                            </span>
                                                                             <span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-medium">
                                                                                 {getUserDisplay(t.userId)}
                                                                             </span>
@@ -2955,7 +3367,8 @@
                                                 </div>
                                                 <Input type="date" label="날짜" value={transDate} onChange={e => setTransDate(e.target.value)} />
                                                 <MethodSelector value={transMethod} onChange={setTransMethod} bankLabel="카드" />
-                                                <Input label="지출 내역" value={transDesc} onChange={e => setTransDesc(e.target.value)} placeholder="예: 간식 구입, 외식비" />
+                                                <Input label="지출 내역" value={transDesc} onChange={e => handleDescChange(e.target.value, 'expense')} placeholder="예: 견과류(간식), 나또·연두부(식품)" />
+                                                {renderCategorySelector('expense')}
                                                 <Input type="number" label="총 지출 금액" value={transAmount} onChange={e => setTransAmount(e.target.value)} placeholder="0" />
                                                 {renderUserSelector(`갹출 참여 이용자 선택 (현재 ${selectedUsers.length}명 선택됨)`, false)}
                                                 {transAmount && selectedUsers.length > 0 && parseInt(transAmount, 10) > 0 && (() => {
@@ -3071,6 +3484,9 @@
                                                                                     : 'bg-yellow-100 text-yellow-700'
                                                                             }`}>
                                                                                 {(t.method || 'bank') === 'bank' ? '카드' : '현금'}
+                                                                            </span>
+                                                                            <span className="text-xs px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-semibold">
+                                                                                {t.category || suggestCategory('expense', t.description, categories)}
                                                                             </span>
                                                                             <span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-medium">
                                                                                 {getInvolvedSummary(t.involvedUserIds)}
@@ -3304,6 +3720,167 @@
                                         </div>
                                     </div>
 
+                                    {/* 구분별 수입·지출 결산 패널 */}
+                                    {monthlyLedgers.length > 0 && (
+                                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                                            <div className="px-5 py-3.5 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                    <h3 className="text-base font-bold text-gray-800">
+                                                        구분별 수입·지출 결산 ({selectedYear}년 · {selectedMonths.length}개월 · {currentTargetName})
+                                                    </h3>
+                                                    {filterCategory !== 'all' && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setFilterCategory('all')}
+                                                            className="text-xs px-2.5 py-0.5 rounded-full bg-purple-600 text-white font-bold hover:bg-purple-700 flex items-center gap-1"
+                                                        >
+                                                            필터: {filterCategory} <X size={12} />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => autoClassifyTransactions(true)}
+                                                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700"
+                                                        title="미분류/기타 내역을 키워드(견과류→간식, 나또·연두부→식품 등) 기준으로 일괄 자동 분류"
+                                                    >
+                                                        자동 분류 실행
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowCategoryModal(true)}
+                                                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50"
+                                                    >
+                                                        구분 항목 관리
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={handlePrintSettlement}
+                                                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 flex items-center gap-1"
+                                                    >
+                                                        <Printer size={13} /> 결산서 인쇄
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowSettlement(s => !s)}
+                                                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-gray-600 border border-gray-300 hover:bg-gray-50"
+                                                    >
+                                                        {showSettlement ? '접기' : '펼치기'}
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            {showSettlement && (
+                                                <div className="p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                                    {/* 수입 구분별 결산 */}
+                                                    <div className="border border-green-200 rounded-xl overflow-hidden">
+                                                        <div className="bg-green-50 px-3.5 py-2 border-b border-green-200 flex justify-between items-center">
+                                                            <span className="font-bold text-sm text-green-800">수입 구분별 결산</span>
+                                                            <span className="text-xs font-bold text-green-700">
+                                                                {categorySettlement.incomeTotals.count}건 · {formatCurrency(categorySettlement.incomeTotals.total)}
+                                                            </span>
+                                                        </div>
+                                                        <div className="overflow-x-auto">
+                                                            <table className="w-full text-xs text-left border-collapse">
+                                                                <thead className="bg-gray-50 text-gray-600 border-b">
+                                                                    <tr>
+                                                                        <th className="p-2.5">구분 (클릭 시 필터)</th>
+                                                                        <th className="p-2.5 text-center w-12">건수</th>
+                                                                        <th className="p-2.5 text-right">통장</th>
+                                                                        <th className="p-2.5 text-right">현금</th>
+                                                                        <th className="p-2.5 text-right">합계</th>
+                                                                        <th className="p-2.5 text-right w-14">비중</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody className="divide-y divide-gray-100">
+                                                                    {categorySettlement.incomeRows.length === 0 ? (
+                                                                        <tr><td colSpan="6" className="p-6 text-center text-gray-400">선택 기간 내 수입 내역이 없습니다.</td></tr>
+                                                                    ) : (
+                                                                        categorySettlement.incomeRows.map(row => {
+                                                                            const isSelected = filterCategory === row.category;
+                                                                            return (
+                                                                                <tr
+                                                                                    key={row.category}
+                                                                                    onClick={() => setFilterCategory(prev => prev === row.category ? 'all' : row.category)}
+                                                                                    className={`cursor-pointer transition-colors ${isSelected ? 'bg-green-100/70 font-bold' : 'hover:bg-green-50/40'}`}
+                                                                                >
+                                                                                    <td className="p-2.5">
+                                                                                        <div className="font-semibold text-gray-800">{row.category}</div>
+                                                                                        <div className="w-full bg-gray-100 h-1.5 rounded-full mt-1 overflow-hidden">
+                                                                                            <div className="bg-green-500 h-full rounded-full" style={{ width: `${Math.min(100, row.ratio)}%` }}></div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td className="p-2.5 text-center text-gray-600">{row.count}</td>
+                                                                                    <td className="p-2.5 text-right text-blue-700 whitespace-nowrap">{formatCurrency(row.bank)}</td>
+                                                                                    <td className="p-2.5 text-right text-yellow-700 whitespace-nowrap">{formatCurrency(row.cash)}</td>
+                                                                                    <td className="p-2.5 text-right font-bold text-green-700 whitespace-nowrap">{formatCurrency(row.total)}</td>
+                                                                                    <td className="p-2.5 text-right text-gray-600">{row.ratio}%</td>
+                                                                                </tr>
+                                                                            );
+                                                                        })
+                                                                    )}
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* 지출 구분별 결산 */}
+                                                    <div className="border border-red-200 rounded-xl overflow-hidden">
+                                                        <div className="bg-red-50 px-3.5 py-2 border-b border-red-200 flex justify-between items-center">
+                                                            <span className="font-bold text-sm text-red-800">지출 구분별 결산</span>
+                                                            <span className="text-xs font-bold text-red-700">
+                                                                {categorySettlement.expenseTotals.count}건 · {formatCurrency(categorySettlement.expenseTotals.total)}
+                                                            </span>
+                                                        </div>
+                                                        <div className="overflow-x-auto">
+                                                            <table className="w-full text-xs text-left border-collapse">
+                                                                <thead className="bg-gray-50 text-gray-600 border-b">
+                                                                    <tr>
+                                                                        <th className="p-2.5">구분 (클릭 시 필터)</th>
+                                                                        <th className="p-2.5 text-center w-12">건수</th>
+                                                                        <th className="p-2.5 text-right">카드(통장)</th>
+                                                                        <th className="p-2.5 text-right">현금</th>
+                                                                        <th className="p-2.5 text-right">합계</th>
+                                                                        <th className="p-2.5 text-right w-14">비중</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody className="divide-y divide-gray-100">
+                                                                    {categorySettlement.expenseRows.length === 0 ? (
+                                                                        <tr><td colSpan="6" className="p-6 text-center text-gray-400">선택 기간 내 지출 내역이 없습니다.</td></tr>
+                                                                    ) : (
+                                                                        categorySettlement.expenseRows.map(row => {
+                                                                            const isSelected = filterCategory === row.category;
+                                                                            return (
+                                                                                <tr
+                                                                                    key={row.category}
+                                                                                    onClick={() => setFilterCategory(prev => prev === row.category ? 'all' : row.category)}
+                                                                                    className={`cursor-pointer transition-colors ${isSelected ? 'bg-red-100/70 font-bold' : 'hover:bg-red-50/40'}`}
+                                                                                >
+                                                                                    <td className="p-2.5">
+                                                                                        <div className="font-semibold text-gray-800">{row.category}</div>
+                                                                                        <div className="w-full bg-gray-100 h-1.5 rounded-full mt-1 overflow-hidden">
+                                                                                            <div className="bg-red-500 h-full rounded-full" style={{ width: `${Math.min(100, row.ratio)}%` }}></div>
+                                                                                        </div>
+                                                                                    </td>
+                                                                                    <td className="p-2.5 text-center text-gray-600">{row.count}</td>
+                                                                                    <td className="p-2.5 text-right text-blue-700 whitespace-nowrap">{formatCurrency(row.bank)}</td>
+                                                                                    <td className="p-2.5 text-right text-yellow-700 whitespace-nowrap">{formatCurrency(row.cash)}</td>
+                                                                                    <td className="p-2.5 text-right font-bold text-red-700 whitespace-nowrap">{formatCurrency(row.total)}</td>
+                                                                                    <td className="p-2.5 text-right text-gray-600">{row.ratio}%</td>
+                                                                                </tr>
+                                                                            );
+                                                                        })
+                                                                    )}
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+
                                     {/* 선택 삭제 액션바 */}
                                     {checkedIds.length > 0 && (
                                         <div className="bg-red-50 p-3 rounded-xl flex justify-between items-center border border-red-200">
@@ -3363,6 +3940,7 @@
                                                                     </th>
                                                                     <th className="p-3">날짜</th>
                                                                     <th className="p-3">구분</th>
+                                                                    <th className="p-3">분류</th>
                                                                     <th className="p-3">수단</th>
                                                                     <th className="p-3">내역</th>
                                                                     <th className="p-3">비고 / 갹출 인원</th>
@@ -3372,7 +3950,13 @@
                                                                 </tr>
                                                             </thead>
                                                             <tbody className="divide-y divide-gray-200 text-sm">
-                                                                {ledger.rows.map(t => (
+                                                                {ledger.rows
+                                                                    .filter(t => {
+                                                                        if (filterCategory === 'all' || t.isCarryOver) return true;
+                                                                        const cat = (t.category && t.category.trim()) || suggestCategory(t.type, t.description, categories);
+                                                                        return cat === filterCategory;
+                                                                    })
+                                                                    .map(t => (
                                                                     t.isCarryOver ? (
                                                                         <tr key={t.id} className="bg-indigo-50/60 font-medium text-gray-700">
                                                                             <td className="p-3 text-center text-gray-400">-</td>
@@ -3382,6 +3966,7 @@
                                                                                     이월
                                                                                 </span>
                                                                             </td>
+                                                                            <td className="p-3 text-xs text-gray-400 whitespace-nowrap">-</td>
                                                                             <td className="p-3 text-xs text-gray-500 whitespace-nowrap">통장/현금</td>
                                                                             <td className="p-3 font-bold text-indigo-900">전월 이월 ({t.prevLastDay} 마감 잔액)</td>
                                                                             <td className="p-3 text-xs text-gray-600">
@@ -3402,6 +3987,15 @@
                                                                                     t.type === 'income' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                                                                                 }`}>
                                                                                     {t.type === 'income' ? '수입' : '지출'}
+                                                                                </span>
+                                                                            </td>
+                                                                            <td className="p-3 whitespace-nowrap">
+                                                                                <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${
+                                                                                    t.type === 'income'
+                                                                                        ? 'bg-green-50 text-green-700 border-green-200'
+                                                                                        : 'bg-purple-50 text-purple-700 border-purple-200'
+                                                                                }`}>
+                                                                                    {t.category || suggestCategory(t.type, t.description, categories)}
                                                                                 </span>
                                                                             </td>
                                                                             <td className="p-3 text-xs font-medium whitespace-nowrap">
@@ -3523,6 +4117,27 @@
                                                 value={editingItem.description}
                                                 onChange={e => setEditingItem({ ...editingItem, description: e.target.value })}
                                             />
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 mb-1.5">구분 (분류)</label>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {(categories[editingItem.type] || DEFAULT_CATEGORIES[editingItem.type]).map(cat => (
+                                                        <button
+                                                            key={cat}
+                                                            type="button"
+                                                            onClick={() => setEditingItem({ ...editingItem, category: cat })}
+                                                            className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                                                                editingItem.category === cat
+                                                                    ? (editingItem.type === 'income'
+                                                                        ? 'bg-green-600 text-white border-green-600'
+                                                                        : 'bg-purple-600 text-white border-purple-600')
+                                                                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                                            }`}
+                                                        >
+                                                            {cat}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
                                             <Input
                                                 label={editingItem.type === 'expense' ? '총 지출 금액 (인원수 기준 자동 재계산)' : '금액'}
                                                 type="number"
@@ -3821,6 +4436,78 @@
                                 onClose={() => setDialogConfig(prev => ({ ...prev, isOpen: false }))}
                                 onConfirm={dialogConfig.onConfirmCallback}
                             />
+
+                            {/* 구분 항목 관리 모달 */}
+                            {showCategoryModal && (
+                                <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+                                    <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 animate-in">
+                                        <div className="flex justify-between items-center mb-4 border-b pb-3">
+                                            <h2 className="text-lg font-bold text-gray-800">수입·지출 구분(분류) 관리</h2>
+                                            <button onClick={() => setShowCategoryModal(false)} className="text-gray-400 hover:text-gray-600">
+                                                <X size={20} />
+                                            </button>
+                                        </div>
+
+                                        <div className="flex gap-2 mb-4">
+                                            <button
+                                                type="button"
+                                                onClick={() => setNewCategoryType('expense')}
+                                                className={`flex-1 py-2 rounded-lg text-sm font-bold border ${newCategoryType === 'expense' ? 'bg-purple-600 text-white border-purple-600' : 'bg-gray-50 text-gray-600 border-gray-200'}`}
+                                            >
+                                                지출 구분 ({(categories.expense || []).length})
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setNewCategoryType('income')}
+                                                className={`flex-1 py-2 rounded-lg text-sm font-bold border ${newCategoryType === 'income' ? 'bg-green-600 text-white border-green-600' : 'bg-gray-50 text-gray-600 border-gray-200'}`}
+                                            >
+                                                수입 구분 ({(categories.income || []).length})
+                                            </button>
+                                        </div>
+
+                                        <div className="flex gap-2 mb-4">
+                                            <input
+                                                type="text"
+                                                value={newCategoryName}
+                                                onChange={e => setNewCategoryName(e.target.value)}
+                                                onKeyPress={e => e.key === 'Enter' && addCategoryItem()}
+                                                placeholder={newCategoryType === 'expense' ? '새 지출 구분 (예: 반찬, 음료)' : '새 수입 구분 (예: 장려금)'}
+                                                lang="ko"
+                                                style={{ imeMode: 'active' }}
+                                                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                            />
+                                            <Button onClick={addCategoryItem} className="text-sm px-4">추가</Button>
+                                        </div>
+
+                                        <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                            {(categories[newCategoryType] || []).map(cat => (
+                                                <span
+                                                    key={cat}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-gray-300 text-gray-800 shadow-sm"
+                                                >
+                                                    {cat}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => removeCategoryItem(newCategoryType, cat)}
+                                                        className="text-gray-400 hover:text-red-600"
+                                                        title="삭제"
+                                                    >
+                                                        <X size={13} />
+                                                    </button>
+                                                </span>
+                                            ))}
+                                        </div>
+
+                                        <p className="text-[11px] text-gray-500 mt-3">
+                                            * 추가한 구분은 로컬 저장소와 구글 시트(cash)에 자동으로 함께 저장됩니다.
+                                        </p>
+
+                                        <div className="flex justify-end mt-4 pt-3 border-t">
+                                            <Button onClick={() => setShowCategoryModal(false)}>닫기</Button>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
 
                             {/* 구글 시트(cash) Apps Script 연동 가이드 및 코드 복사 모달 */}
                             {showScriptModal && (
