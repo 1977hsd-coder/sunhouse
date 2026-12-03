@@ -1,0 +1,4102 @@
+{
+  "users": [
+    {
+      "id": "1795672860214",
+      "name": "김영남",
+      "group": "바위솔"
+    },
+    {
+      "id": "1796081435258",
+      "name": "김형수",
+      "group": "바위솔"
+    },
+    {
+      "id": "1796081447363",
+      "name": "박덕환",
+      "group": "바위솔"
+    },
+    {
+      "id": "1796081471822",
+      "name": "박효균",
+      "group": "바위솔"
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1795672860214,
+      "date": "2026-01-01",
+      "type": "income",
+      "method": "bank",
+      "description": "전기 이월(엑셀)",
+      "amount": 1227366,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 1227366,
+      "category": "이월/입금"
+    },
+    {
+      "id": 1795672860215,
+      "date": "2026-01-01",
+      "type": "income",
+      "method": "cash",
+      "description": "전기 이월(엑셀)",
+      "amount": 143610,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 143610,
+      "category": "이월/입금"
+    },
+    {
+      "id": 1795672860216,
+      "date": "2026-01-05",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30070,
+      "totalAmount": 30070,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30070,
+      "isCarryOver": false,
+      "runningTotal": 1340906
+    },
+    {
+      "id": 1795672860217,
+      "date": "2026-01-05",
+      "type": "expense",
+      "method": "cash",
+      "description": "이미용",
+      "amount": 15000,
+      "totalAmount": 15000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의류/미용"
+    },
+    {
+      "id": 1795672860218,
+      "date": "2026-01-08",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30000,
+      "totalAmount": 30000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30000,
+      "isCarryOver": false,
+      "runningTotal": 1285776
+    },
+    {
+      "id": 1795672860219,
+      "date": "2026-01-05",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또,한끼두부",
+      "amount": 10130,
+      "totalAmount": 10130,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860220,
+      "date": "2026-01-12",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 150000,
+      "totalAmount": 150000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860221,
+      "date": "2026-01-13",
+      "type": "expense",
+      "method": "cash",
+      "description": "영화관람, 간식",
+      "amount": 14280,
+      "totalAmount": 14280,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860222,
+      "date": "2026-01-13",
+      "type": "income",
+      "method": "bank",
+      "description": "장애인연금",
+      "amount": 349700,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 349700,
+      "category": "급여/수당"
+    },
+    {
+      "id": 1795672860223,
+      "date": "2026-01-20",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 150000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 150000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860224,
+      "date": "2026-01-15",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 300000,
+      "totalAmount": 300000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860225,
+      "date": "2026-01-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "안구마사지시트",
+      "amount": 13800,
+      "totalAmount": 13800,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860226,
+      "date": "2026-01-15",
+      "type": "expense",
+      "method": "bank",
+      "description": "홍천아산병원",
+      "amount": 50000,
+      "totalAmount": 50000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의료/건강"
+    },
+    {
+      "id": 1795672860227,
+      "date": "2026-01-22",
+      "type": "expense",
+      "method": "cash",
+      "description": "잠옷",
+      "amount": 19800,
+      "totalAmount": 19800,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의류/미용"
+    },
+    {
+      "id": 1795672860228,
+      "date": "2026-01-15",
+      "type": "expense",
+      "method": "bank",
+      "description": "농협하나로마트",
+      "amount": 4980,
+      "totalAmount": 4980,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860229,
+      "date": "2026-01-22",
+      "type": "expense",
+      "method": "cash",
+      "description": "덧신2",
+      "amount": 20000,
+      "totalAmount": 20000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860230,
+      "date": "2026-01-15",
+      "type": "income",
+      "method": "bank",
+      "description": "해뜨는집",
+      "amount": 50000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 50000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860231,
+      "date": "2026-01-26",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또,한끼두부",
+      "amount": 9520,
+      "totalAmount": 9520,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860232,
+      "date": "2026-01-16",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 150000,
+      "totalAmount": 150000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860233,
+      "date": "2026-01-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "설날선물",
+      "amount": 29000,
+      "totalAmount": 29000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860236,
+      "date": "2026-01-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "밀키트",
+      "amount": 5540,
+      "totalAmount": 5540,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860237,
+      "date": "2026-01-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "농구관람, 식대",
+      "amount": 26940,
+      "totalAmount": 26940,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "교통/문화"
+    },
+    {
+      "id": 1795672860238,
+      "date": "2026-01-27",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 300000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 300000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860239,
+      "date": "2026-01-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "설렁탕",
+      "amount": 11000,
+      "totalAmount": 11000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860242,
+      "date": "2026-01-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "편지지",
+      "amount": 900,
+      "totalAmount": 900,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860243,
+      "date": "2026-01-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "우유요를레",
+      "amount": 39600,
+      "totalAmount": 39600,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860244,
+      "date": "2026-01-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "컷트",
+      "amount": 15000,
+      "totalAmount": 15000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860245,
+      "date": "2026-01-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "점심, 저녁 식대",
+      "amount": 44870,
+      "totalAmount": 44870,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식사/외식"
+    },
+    {
+      "id": 1795672860246,
+      "date": "2026-01-27",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 150000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 150000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860247,
+      "date": "2026-01-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "27-30 제주여행",
+      "amount": 190000,
+      "totalAmount": 190000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "교통/문화"
+    },
+    {
+      "id": 1795672860249,
+      "date": "2026-02-02",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30070,
+      "totalAmount": 30070,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30070,
+      "isCarryOver": false,
+      "runningTotal": 1160176
+    },
+    {
+      "id": 1795672860250,
+      "date": "2026-02-05",
+      "type": "expense",
+      "method": "cash",
+      "description": "뮤지컬예매",
+      "amount": 85000,
+      "totalAmount": 85000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860251,
+      "date": "2026-02-03",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30000,
+      "totalAmount": 30000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30000,
+      "isCarryOver": false,
+      "runningTotal": 1130176
+    },
+    {
+      "id": 1795672860252,
+      "date": "2026-02-05",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또,한끼두부",
+      "amount": 9900,
+      "totalAmount": 9900,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860253,
+      "date": "2026-02-03",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 150000,
+      "totalAmount": 150000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860254,
+      "date": "2026-02-10",
+      "type": "expense",
+      "method": "cash",
+      "description": "선물택배",
+      "amount": 5000,
+      "totalAmount": 5000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860255,
+      "date": "2026-02-09",
+      "type": "income",
+      "method": "bank",
+      "description": "장애인연금",
+      "amount": 349700,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 349700,
+      "category": "급여/수당"
+    },
+    {
+      "id": 1795672860256,
+      "date": "2026-02-13",
+      "type": "expense",
+      "method": "cash",
+      "description": "견과류",
+      "amount": 12000,
+      "totalAmount": 12000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860257,
+      "date": "2026-02-09",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860258,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "운동복",
+      "amount": 59900,
+      "totalAmount": 59900,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860259,
+      "date": "2026-02-10",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 50000,
+      "totalAmount": 50000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860260,
+      "date": "2026-02-21",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 150000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 150000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860263,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "거꾸로양치컵",
+      "amount": 1120,
+      "totalAmount": 1120,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860264,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "건조기시트",
+      "amount": 3770,
+      "totalAmount": 3770,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860265,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "진동칫솔",
+      "amount": 12340,
+      "totalAmount": 12340,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860268,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "치약",
+      "amount": 3880,
+      "totalAmount": 3880,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860269,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "바디워시",
+      "amount": 2030,
+      "totalAmount": 2030,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860271,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "드라이기",
+      "amount": 9850,
+      "totalAmount": 9850,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860272,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "당근구매",
+      "amount": 3000,
+      "totalAmount": 3000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860273,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "어묵구입",
+      "amount": 5000,
+      "totalAmount": 5000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860274,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "성교육비",
+      "amount": 3000,
+      "totalAmount": 3000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860275,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "점심외식",
+      "amount": 23880,
+      "totalAmount": 23880,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식사/외식"
+    },
+    {
+      "id": 1795672860276,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "카페",
+      "amount": 7000,
+      "totalAmount": 7000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860277,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또,한끼두부",
+      "amount": 9920,
+      "totalAmount": 9920,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860278,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "바지2",
+      "amount": 59900,
+      "totalAmount": 59900,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의류/미용"
+    },
+    {
+      "id": 1795672860279,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "한방 쌍화탕20포",
+      "amount": 48000,
+      "totalAmount": 48000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860280,
+      "date": "2026-02-21",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860281,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또,한끼두부",
+      "amount": 9920,
+      "totalAmount": 9920,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860282,
+      "date": "2026-02-21",
+      "type": "expense",
+      "method": "cash",
+      "description": "우유요플레치즈",
+      "amount": 69800,
+      "totalAmount": 69800,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860283,
+      "date": "2026-02-21",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 50000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 50000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860284,
+      "date": "2026-03-02",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30070,
+      "totalAmount": 30070,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30070,
+      "isCarryOver": false,
+      "runningTotal": 1005596
+    },
+    {
+      "id": 1795672860285,
+      "date": "2026-03-05",
+      "type": "expense",
+      "method": "cash",
+      "description": "염색약",
+      "amount": 3680,
+      "totalAmount": 3680,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의류/미용"
+    },
+    {
+      "id": 1795672860286,
+      "date": "2026-03-03",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30000,
+      "totalAmount": 30000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30000,
+      "isCarryOver": false,
+      "runningTotal": 975596
+    },
+    {
+      "id": 1795672860287,
+      "date": "2026-03-05",
+      "type": "expense",
+      "method": "cash",
+      "description": "가정용돈",
+      "amount": 10000,
+      "totalAmount": 10000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860288,
+      "date": "2026-03-04",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860289,
+      "date": "2026-03-06",
+      "type": "expense",
+      "method": "cash",
+      "description": "티2",
+      "amount": 13900,
+      "totalAmount": 13900,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860290,
+      "date": "2026-03-05",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 150000,
+      "totalAmount": 150000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860291,
+      "date": "2026-03-13",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또 연두부",
+      "amount": 9670,
+      "totalAmount": 9670,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860292,
+      "date": "2026-03-05",
+      "type": "income",
+      "method": "bank",
+      "description": "장애인연금",
+      "amount": 349700,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 349700,
+      "category": "급여/수당"
+    },
+    {
+      "id": 1795672860293,
+      "date": "2026-03-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "컷트",
+      "amount": 15000,
+      "totalAmount": 15000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860294,
+      "date": "2026-03-05",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860295,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "간식",
+      "amount": 2870,
+      "totalAmount": 2870,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860297,
+      "date": "2026-03-23",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860298,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "뮤지컬식대2,간식",
+      "amount": 32000,
+      "totalAmount": 32000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860299,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "4월여가활동숙소예약",
+      "amount": 127710,
+      "totalAmount": 127710,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "교통/문화"
+    },
+    {
+      "id": 1795672860300,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또 연두부",
+      "amount": 9670,
+      "totalAmount": 9670,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860303,
+      "date": "2026-03-23",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 150000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 150000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860304,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "양말",
+      "amount": 7880,
+      "totalAmount": 7880,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의류/미용"
+    },
+    {
+      "id": 1795672860306,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "오리엔탈, 발사믹",
+      "amount": 9940,
+      "totalAmount": 9940,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860307,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "압축팩",
+      "amount": 4410,
+      "totalAmount": 4410,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860308,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "트레이닝바지2",
+      "amount": 39600,
+      "totalAmount": 39600,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의류/미용"
+    },
+    {
+      "id": 1795672860309,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또 연두부",
+      "amount": 9520,
+      "totalAmount": 9520,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860310,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "방석",
+      "amount": 14900,
+      "totalAmount": 14900,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860311,
+      "date": "2026-03-23",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860312,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "커트",
+      "amount": 17000,
+      "totalAmount": 17000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860313,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "간식",
+      "amount": 6640,
+      "totalAmount": 6640,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860314,
+      "date": "2026-03-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "3월우유요플레",
+      "amount": 39600,
+      "totalAmount": 39600,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860316,
+      "date": "2026-04-01",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860317,
+      "date": "2026-04-03",
+      "type": "expense",
+      "method": "cash",
+      "description": "간식",
+      "amount": 3500,
+      "totalAmount": 3500,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860318,
+      "date": "2026-04-02",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30070,
+      "totalAmount": 30070,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30070,
+      "isCarryOver": false,
+      "runningTotal": 821236
+    },
+    {
+      "id": 1795672860319,
+      "date": "2026-04-06",
+      "type": "expense",
+      "method": "cash",
+      "description": "견과류, 나또외",
+      "amount": 23620,
+      "totalAmount": 23620,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860320,
+      "date": "2026-04-03",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30000,
+      "totalAmount": 30000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30000,
+      "isCarryOver": false,
+      "runningTotal": 787736
+    },
+    {
+      "id": 1795672860321,
+      "date": "2026-04-06",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860322,
+      "date": "2026-04-03",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 70000,
+      "totalAmount": 70000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860323,
+      "date": "2026-04-10",
+      "type": "expense",
+      "method": "cash",
+      "description": "바디워시",
+      "amount": 3000,
+      "totalAmount": 3000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860324,
+      "date": "2026-04-03",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 300000,
+      "totalAmount": 300000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860325,
+      "date": "2026-04-16",
+      "type": "expense",
+      "method": "cash",
+      "description": "토시",
+      "amount": 6070,
+      "totalAmount": 6070,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860326,
+      "date": "2026-04-03",
+      "type": "income",
+      "method": "bank",
+      "description": "장애인연금",
+      "amount": 349700,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 349700,
+      "category": "급여/수당"
+    },
+    {
+      "id": 1795672860327,
+      "date": "2026-04-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "발각질제거",
+      "amount": 5110,
+      "totalAmount": 5110,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860328,
+      "date": "2026-04-03",
+      "type": "income",
+      "method": "bank",
+      "description": "홍천군복지과",
+      "amount": 69000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 69000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860329,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "비누",
+      "amount": 1610,
+      "totalAmount": 1610,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860332,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "치약",
+      "amount": 9570,
+      "totalAmount": 9570,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860333,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "팬티5",
+      "amount": 9500,
+      "totalAmount": 9500,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860336,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "간식",
+      "amount": 6000,
+      "totalAmount": 6000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860337,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또, 연두부",
+      "amount": 10170,
+      "totalAmount": 10170,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860339,
+      "date": "2026-04-27",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 70000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 70000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860340,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "치즈",
+      "amount": 50000,
+      "totalAmount": 50000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860341,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "커트",
+      "amount": 12000,
+      "totalAmount": 12000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860342,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "가정용돈",
+      "amount": 20000,
+      "totalAmount": 20000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860343,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또, 연두부,건조기유연제",
+      "amount": 13110,
+      "totalAmount": 13110,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860344,
+      "date": "2026-04-27",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 300000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 300000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860345,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "오픈데이",
+      "amount": 46320,
+      "totalAmount": 46320,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860346,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "우유",
+      "amount": 39600,
+      "totalAmount": 39600,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860347,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "어버이선물 스타벅스카드",
+      "amount": 30000,
+      "totalAmount": 30000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860348,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "등기료",
+      "amount": 2920,
+      "totalAmount": 2920,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860349,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "여가활동",
+      "amount": 186400,
+      "totalAmount": 186400,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "교통/문화"
+    },
+    {
+      "id": 1795672860350,
+      "date": "2026-04-27",
+      "type": "expense",
+      "method": "cash",
+      "description": "숙소추가",
+      "amount": 21290,
+      "totalAmount": 21290,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860352,
+      "date": "2026-05-02",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860353,
+      "date": "2026-05-02",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860354,
+      "date": "2026-05-02",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30070,
+      "totalAmount": 30070,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30070,
+      "isCarryOver": false,
+      "runningTotal": 780076
+    },
+    {
+      "id": 1795672860355,
+      "date": "2026-05-06",
+      "type": "expense",
+      "method": "cash",
+      "description": "연두부외",
+      "amount": 10300,
+      "totalAmount": 10300,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860356,
+      "date": "2026-05-04",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30000,
+      "totalAmount": 30000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30000,
+      "isCarryOver": false,
+      "runningTotal": 750076
+    },
+    {
+      "id": 1795672860357,
+      "date": "2026-05-06",
+      "type": "expense",
+      "method": "cash",
+      "description": "커트",
+      "amount": 12000,
+      "totalAmount": 12000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860358,
+      "date": "2026-05-06",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 50000,
+      "totalAmount": 50000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860359,
+      "date": "2026-05-11",
+      "type": "expense",
+      "method": "cash",
+      "description": "간식",
+      "amount": 7860,
+      "totalAmount": 7860,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860360,
+      "date": "2026-05-11",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860361,
+      "date": "2026-05-18",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또, 연두부",
+      "amount": 7770,
+      "totalAmount": 7770,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860362,
+      "date": "2026-05-11",
+      "type": "income",
+      "method": "bank",
+      "description": "장애인연금",
+      "amount": 349700,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 349700,
+      "category": "급여/수당"
+    },
+    {
+      "id": 1795672860363,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "전동칫솔",
+      "amount": 18390,
+      "totalAmount": 18390,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860365,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "샴푸",
+      "amount": 3690,
+      "totalAmount": 3690,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860366,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "베개솜",
+      "amount": 8110,
+      "totalAmount": 8110,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860367,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "발가락양말10켤레",
+      "amount": 8500,
+      "totalAmount": 8500,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의류/미용"
+    },
+    {
+      "id": 1795672860370,
+      "date": "2026-05-20",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 50000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 50000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860371,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "샤워타올",
+      "amount": 1650,
+      "totalAmount": 1650,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860373,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "힐링걷기간식",
+      "amount": 6730,
+      "totalAmount": 6730,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860374,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "1박 강릉여행 여비",
+      "amount": 46120,
+      "totalAmount": 46120,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "교통/문화"
+    },
+    {
+      "id": 1795672860375,
+      "date": "2026-05-20",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860376,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "과일",
+      "amount": 5260,
+      "totalAmount": 5260,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860377,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "커트",
+      "amount": 17000,
+      "totalAmount": 17000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860378,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "과일",
+      "amount": 7700,
+      "totalAmount": 7700,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860379,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또, 연두부, 소스",
+      "amount": 9870,
+      "totalAmount": 9870,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860380,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "삼계탕, 볶음밥",
+      "amount": 10520,
+      "totalAmount": 10520,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식사/외식"
+    },
+    {
+      "id": 1795672860381,
+      "date": "2026-05-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "돈까스",
+      "amount": 13000,
+      "totalAmount": 13000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식사/외식"
+    },
+    {
+      "id": 1795672860383,
+      "date": "2026-06-01",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860384,
+      "date": "2026-06-02",
+      "type": "expense",
+      "method": "cash",
+      "description": "아이스크림",
+      "amount": 800,
+      "totalAmount": 800,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860385,
+      "date": "2026-06-01",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30070,
+      "totalAmount": 30070,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30070,
+      "isCarryOver": false,
+      "runningTotal": 775236
+    },
+    {
+      "id": 1795672860386,
+      "date": "2026-06-05",
+      "type": "expense",
+      "method": "cash",
+      "description": "부대찌개",
+      "amount": 4800,
+      "totalAmount": 4800,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860387,
+      "date": "2026-06-01",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30000,
+      "totalAmount": 30000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30000,
+      "isCarryOver": false,
+      "runningTotal": 745236
+    },
+    {
+      "id": 1795672860388,
+      "date": "2026-06-05",
+      "type": "expense",
+      "method": "cash",
+      "description": "빵",
+      "amount": 3270,
+      "totalAmount": 3270,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860389,
+      "date": "2026-06-02",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860390,
+      "date": "2026-06-17",
+      "type": "expense",
+      "method": "cash",
+      "description": "가정용돈",
+      "amount": 20000,
+      "totalAmount": 20000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860391,
+      "date": "2026-06-02",
+      "type": "income",
+      "method": "bank",
+      "description": "장애인연금",
+      "amount": 349700,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 349700,
+      "category": "급여/수당"
+    },
+    {
+      "id": 1795672860392,
+      "date": "2026-06-19",
+      "type": "expense",
+      "method": "cash",
+      "description": "오리엔탈,두부,나또,우유",
+      "amount": 17030,
+      "totalAmount": 17030,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860393,
+      "date": "2026-06-02",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860394,
+      "date": "2026-06-22",
+      "type": "expense",
+      "method": "cash",
+      "description": "5월 우유",
+      "amount": 10420,
+      "totalAmount": 10420,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860395,
+      "date": "2026-06-02",
+      "type": "income",
+      "method": "bank",
+      "description": "예금이자",
+      "amount": 398,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 398,
+      "category": "이자/환급"
+    },
+    {
+      "id": 1795672860396,
+      "date": "2026-06-28",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860397,
+      "date": "2026-06-03",
+      "type": "expense",
+      "method": "bank",
+      "description": "결산소득세",
+      "amount": 50,
+      "totalAmount": 50,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860398,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "힐링걷기(식사,카페)",
+      "amount": 22940,
+      "totalAmount": 22940,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860400,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "치즈외",
+      "amount": 4810,
+      "totalAmount": 4810,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860401,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "간식,소스,나또,연두부",
+      "amount": 21830,
+      "totalAmount": 21830,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860402,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "염색약",
+      "amount": 5950,
+      "totalAmount": 5950,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의류/미용"
+    },
+    {
+      "id": 1795672860405,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "커트",
+      "amount": 12000,
+      "totalAmount": 12000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860406,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "빵,우유",
+      "amount": 6190,
+      "totalAmount": 6190,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860408,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또외",
+      "amount": 17040,
+      "totalAmount": 17040,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860409,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "바디크림,화장품",
+      "amount": 17090,
+      "totalAmount": 17090,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860410,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "면티3",
+      "amount": 18900,
+      "totalAmount": 18900,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860411,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "힐링걷기(식사,카페)",
+      "amount": 16970,
+      "totalAmount": 16970,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860412,
+      "date": "2026-06-28",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860413,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "간식",
+      "amount": 3360,
+      "totalAmount": 3360,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860414,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "견과,우유,요거트,나또,연두부,닭가슴살",
+      "amount": 67180,
+      "totalAmount": 67180,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860415,
+      "date": "2026-06-28",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860416,
+      "date": "2026-06-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "힐링걷기(카페)",
+      "amount": 6570,
+      "totalAmount": 6570,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860418,
+      "date": "2026-07-06",
+      "type": "income",
+      "method": "bank",
+      "description": "결연후원금",
+      "amount": 480000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 480000,
+      "category": "후원금"
+    },
+    {
+      "id": 1795672860419,
+      "date": "2026-07-02",
+      "type": "expense",
+      "method": "cash",
+      "description": "연두부,요거트",
+      "amount": 6110,
+      "totalAmount": 6110,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860420,
+      "date": "2026-07-06",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30070,
+      "totalAmount": 30070,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30070,
+      "isCarryOver": false,
+      "runningTotal": 1361954
+    },
+    {
+      "id": 1795672860421,
+      "date": "2026-07-06",
+      "type": "expense",
+      "method": "cash",
+      "description": "컷트",
+      "amount": 12000,
+      "totalAmount": 12000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860422,
+      "date": "2026-07-08",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30000,
+      "totalAmount": 30000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30000,
+      "isCarryOver": false,
+      "runningTotal": 1314954
+    },
+    {
+      "id": 1795672860423,
+      "date": "2026-07-06",
+      "type": "expense",
+      "method": "cash",
+      "description": "영화관람",
+      "amount": 5000,
+      "totalAmount": 5000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "교통/문화"
+    },
+    {
+      "id": 1795672860424,
+      "date": "2026-07-08",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860425,
+      "date": "2026-07-13",
+      "type": "expense",
+      "method": "cash",
+      "description": "간식",
+      "amount": 5910,
+      "totalAmount": 5910,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860426,
+      "date": "2026-07-09",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 150000,
+      "totalAmount": 150000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860427,
+      "date": "2026-07-16",
+      "type": "expense",
+      "method": "cash",
+      "description": "경제활동",
+      "amount": 24740,
+      "totalAmount": 24740,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860428,
+      "date": "2026-07-13",
+      "type": "income",
+      "method": "bank",
+      "description": "장애인연금",
+      "amount": 349700,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 349700,
+      "category": "급여/수당"
+    },
+    {
+      "id": 1795672860429,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "손발톱세트",
+      "amount": 5650,
+      "totalAmount": 5650,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860432,
+      "date": "2026-07-20",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860433,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "아이스크림",
+      "amount": 4480,
+      "totalAmount": 4480,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860434,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "바디워시",
+      "amount": 2240,
+      "totalAmount": 2240,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860437,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "스트레칭봉",
+      "amount": 3470,
+      "totalAmount": 3470,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860438,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "영화&간식",
+      "amount": 6500,
+      "totalAmount": 6500,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860440,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또,연두부,요거트",
+      "amount": 12620,
+      "totalAmount": 12620,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860441,
+      "date": "2026-07-20",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 150000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 150000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860442,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "감자탕,순대볶음",
+      "amount": 14210,
+      "totalAmount": 14210,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860443,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "두유외",
+      "amount": 20000,
+      "totalAmount": 20000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860444,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "김밥&라면",
+      "amount": 11630,
+      "totalAmount": 11630,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860445,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "과자",
+      "amount": 1640,
+      "totalAmount": 1640,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860446,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또,연두부,우유,요거트,요리교실",
+      "amount": 25610,
+      "totalAmount": 25610,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860447,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "잔류여가활동",
+      "amount": 87580,
+      "totalAmount": 87580,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "교통/문화"
+    },
+    {
+      "id": 1795672860448,
+      "date": "2026-07-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "커트",
+      "amount": 12000,
+      "totalAmount": 12000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860450,
+      "date": "2026-08-03",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 50000,
+      "totalAmount": 50000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860451,
+      "date": "2026-08-04",
+      "type": "expense",
+      "method": "cash",
+      "description": "요리교실",
+      "amount": 5640,
+      "totalAmount": 5640,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860452,
+      "date": "2026-08-04",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30070,
+      "totalAmount": 30070,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30070,
+      "isCarryOver": false,
+      "runningTotal": 1340664
+    },
+    {
+      "id": 1795672860453,
+      "date": "2026-08-05",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 50000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 50000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860454,
+      "date": "2026-08-05",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30000,
+      "totalAmount": 30000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30000,
+      "isCarryOver": false,
+      "runningTotal": 1360664
+    },
+    {
+      "id": 1795672860455,
+      "date": "2026-08-05",
+      "type": "expense",
+      "method": "cash",
+      "description": "진동 칫솔",
+      "amount": 16050,
+      "totalAmount": 16050,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860456,
+      "date": "2026-08-08",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860457,
+      "date": "2026-08-11",
+      "type": "expense",
+      "method": "cash",
+      "description": "연두부,나또",
+      "amount": 7810,
+      "totalAmount": 7810,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860458,
+      "date": "2026-08-09",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 50000,
+      "totalAmount": 50000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860459,
+      "date": "2026-08-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "요거트",
+      "amount": 4850,
+      "totalAmount": 4850,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860460,
+      "date": "2026-08-11",
+      "type": "income",
+      "method": "bank",
+      "description": "장애인연금",
+      "amount": 349700,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 349700,
+      "category": "급여/수당"
+    },
+    {
+      "id": 1795672860461,
+      "date": "2026-08-20",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860462,
+      "date": "2026-08-11",
+      "type": "income",
+      "method": "bank",
+      "description": "해뜨는집",
+      "amount": 50000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 50000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860463,
+      "date": "2026-08-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "침대커버",
+      "amount": 24610,
+      "totalAmount": 24610,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860466,
+      "date": "2026-08-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "화장품",
+      "amount": 4210,
+      "totalAmount": 4210,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860467,
+      "date": "2026-08-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "발가락양말10",
+      "amount": 19800,
+      "totalAmount": 19800,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의류/미용"
+    },
+    {
+      "id": 1795672860468,
+      "date": "2026-08-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "추석선물 준비",
+      "amount": 28000,
+      "totalAmount": 28000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860471,
+      "date": "2026-08-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "연두부,나또,소스,요거트",
+      "amount": 13830,
+      "totalAmount": 13830,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860472,
+      "date": "2026-08-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "커트",
+      "amount": 12000,
+      "totalAmount": 12000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860474,
+      "date": "2026-08-28",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 50000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 50000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860475,
+      "date": "2026-08-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "힐링걷기",
+      "amount": 6730,
+      "totalAmount": 6730,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860476,
+      "date": "2026-08-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "우유",
+      "amount": 5800,
+      "totalAmount": 5800,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860477,
+      "date": "2026-08-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "힐링걷기",
+      "amount": 8440,
+      "totalAmount": 8440,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860478,
+      "date": "2026-08-28",
+      "type": "expense",
+      "method": "cash",
+      "description": "닭가슴살",
+      "amount": 8990,
+      "totalAmount": 8990,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860480,
+      "date": "2026-09-01",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 50500,
+      "totalAmount": 50500,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860481,
+      "date": "2026-09-07",
+      "type": "expense",
+      "method": "cash",
+      "description": "건조기시트",
+      "amount": 3820,
+      "totalAmount": 3820,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860482,
+      "date": "2026-09-03",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30070,
+      "totalAmount": 30070,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30070,
+      "isCarryOver": false,
+      "runningTotal": 1518674
+    },
+    {
+      "id": 1795672860483,
+      "date": "2026-09-07",
+      "type": "expense",
+      "method": "cash",
+      "description": "힐링걷기",
+      "amount": 19860,
+      "totalAmount": 19860,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860484,
+      "date": "2026-09-07",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30000,
+      "totalAmount": 30000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30000,
+      "isCarryOver": false,
+      "runningTotal": 1464994
+    },
+    {
+      "id": 1795672860485,
+      "date": "2026-09-07",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 50500,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 50500,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860486,
+      "date": "2026-09-07",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 50000,
+      "totalAmount": 50000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860487,
+      "date": "2026-09-11",
+      "type": "expense",
+      "method": "cash",
+      "description": "수건",
+      "amount": 8510,
+      "totalAmount": 8510,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860488,
+      "date": "2026-09-10",
+      "type": "income",
+      "method": "bank",
+      "description": "장애인연금",
+      "amount": 349700,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 349700,
+      "category": "급여/수당"
+    },
+    {
+      "id": 1795672860489,
+      "date": "2026-09-18",
+      "type": "expense",
+      "method": "cash",
+      "description": "바디워시",
+      "amount": 3030,
+      "totalAmount": 3030,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860490,
+      "date": "2026-09-10",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860491,
+      "date": "2026-09-22",
+      "type": "expense",
+      "method": "cash",
+      "description": "샴푸",
+      "amount": 3810,
+      "totalAmount": 3810,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860492,
+      "date": "2026-09-10",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 50000,
+      "totalAmount": 50000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860493,
+      "date": "2026-09-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "베개커버",
+      "amount": 14760,
+      "totalAmount": 14760,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860495,
+      "date": "2026-09-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "과자",
+      "amount": 1820,
+      "totalAmount": 1820,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860496,
+      "date": "2026-09-23",
+      "type": "income",
+      "method": "cash",
+      "description": "진동치솔취소",
+      "amount": 16050,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 16050,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860497,
+      "date": "2026-09-23",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 50000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 50000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860500,
+      "date": "2026-09-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "커트",
+      "amount": 12000,
+      "totalAmount": 12000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860501,
+      "date": "2026-09-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "진동치솔2",
+      "amount": 35730,
+      "totalAmount": 35730,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860503,
+      "date": "2026-09-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "택배비",
+      "amount": 5000,
+      "totalAmount": 5000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860504,
+      "date": "2026-09-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "힐링걷기",
+      "amount": 7000,
+      "totalAmount": 7000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860505,
+      "date": "2026-09-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "우유",
+      "amount": 6110,
+      "totalAmount": 6110,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860506,
+      "date": "2026-09-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "파상풍주사",
+      "amount": 44150,
+      "totalAmount": 44150,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860507,
+      "date": "2026-09-23",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860508,
+      "date": "2026-09-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "간식, 견과류",
+      "amount": 20210,
+      "totalAmount": 20210,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860509,
+      "date": "2026-09-23",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 50000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 50000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860510,
+      "date": "2026-09-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "갈비탕, 선지국",
+      "amount": 27000,
+      "totalAmount": 27000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860511,
+      "date": "2026-09-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "요리교실",
+      "amount": 6520,
+      "totalAmount": 6520,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860512,
+      "date": "2026-09-23",
+      "type": "expense",
+      "method": "cash",
+      "description": "치약",
+      "amount": 9640,
+      "totalAmount": 9640,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860515,
+      "date": "2026-10-01",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30070,
+      "totalAmount": 30070,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30070,
+      "isCarryOver": false,
+      "runningTotal": 1645884
+    },
+    {
+      "id": 1795672860516,
+      "date": "2026-10-06",
+      "type": "expense",
+      "method": "cash",
+      "description": "커트",
+      "amount": 12000,
+      "totalAmount": 12000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860517,
+      "date": "2026-10-01",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30000,
+      "totalAmount": 30000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30000,
+      "isCarryOver": false,
+      "runningTotal": 1615884
+    },
+    {
+      "id": 1795672860518,
+      "date": "2026-10-06",
+      "type": "expense",
+      "method": "cash",
+      "description": "어묵",
+      "amount": 5000,
+      "totalAmount": 5000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860519,
+      "date": "2026-10-02",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860520,
+      "date": "2026-10-07",
+      "type": "expense",
+      "method": "cash",
+      "description": "한방 쌍화탕20포",
+      "amount": 48000,
+      "totalAmount": 48000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860521,
+      "date": "2026-10-07",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 150000,
+      "totalAmount": 150000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860522,
+      "date": "2026-10-14",
+      "type": "expense",
+      "method": "cash",
+      "description": "독감예방주사",
+      "amount": 35000,
+      "totalAmount": 35000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860523,
+      "date": "2026-10-07",
+      "type": "income",
+      "method": "bank",
+      "description": "장애인연금",
+      "amount": 349700,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 349700,
+      "category": "급여/수당"
+    },
+    {
+      "id": 1795672860524,
+      "date": "2026-10-20",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860526,
+      "date": "2026-10-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "진동칫솔부가세",
+      "amount": 5670,
+      "totalAmount": 5670,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860527,
+      "date": "2026-10-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "바디워시",
+      "amount": 3260,
+      "totalAmount": 3260,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860528,
+      "date": "2026-10-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "바디로션",
+      "amount": 3050,
+      "totalAmount": 3050,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860531,
+      "date": "2026-10-20",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 150000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 150000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860532,
+      "date": "2026-10-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "붕어빵재료",
+      "amount": 2830,
+      "totalAmount": 2830,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860534,
+      "date": "2026-10-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "우유",
+      "amount": 3380,
+      "totalAmount": 3380,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860535,
+      "date": "2026-10-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "설렁탕외",
+      "amount": 12650,
+      "totalAmount": 12650,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860536,
+      "date": "2026-10-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "가정학습여가활동",
+      "amount": 159040,
+      "totalAmount": 159040,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "교통/문화"
+    },
+    {
+      "id": 1795672860537,
+      "date": "2026-10-20",
+      "type": "expense",
+      "method": "cash",
+      "description": "커트",
+      "amount": 12000,
+      "totalAmount": 12000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860539,
+      "date": "2026-11-02",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30070,
+      "totalAmount": 30070,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30070,
+      "isCarryOver": false,
+      "runningTotal": 1633634
+    },
+    {
+      "id": 1795672860540,
+      "date": "2026-11-05",
+      "type": "expense",
+      "method": "cash",
+      "description": "어묵",
+      "amount": 5000,
+      "totalAmount": 5000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860541,
+      "date": "2026-11-03",
+      "type": "expense",
+      "method": "bank",
+      "description": "DB손해보험",
+      "amount": 30000,
+      "totalAmount": 30000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "보험/저축",
+      "displayAmount": 30000,
+      "isCarryOver": false,
+      "runningTotal": 1603634
+    },
+    {
+      "id": 1795672860542,
+      "date": "2026-11-05",
+      "type": "expense",
+      "method": "cash",
+      "description": "나또외",
+      "amount": 11370,
+      "totalAmount": 11370,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식품"
+    },
+    {
+      "id": 1795672860543,
+      "date": "2026-11-09",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860544,
+      "date": "2026-11-12",
+      "type": "expense",
+      "method": "cash",
+      "description": "해물볶음밥",
+      "amount": 2420,
+      "totalAmount": 2420,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식사/외식"
+    },
+    {
+      "id": 1795672860545,
+      "date": "2026-11-11",
+      "type": "expense",
+      "method": "bank",
+      "description": "현금인출",
+      "amount": 100000,
+      "totalAmount": 100000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860546,
+      "date": "2026-11-19",
+      "type": "expense",
+      "method": "cash",
+      "description": "샤워타올",
+      "amount": 2960,
+      "totalAmount": 2960,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품",
+      "displayAmount": 2960,
+      "isCarryOver": false,
+      "runningTotal": 1381884
+    },
+    {
+      "id": 1795672860547,
+      "date": "2026-11-19",
+      "type": "expense",
+      "method": "cash",
+      "description": "샴푸",
+      "amount": 3820,
+      "totalAmount": 3820,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860548,
+      "date": "2026-11-19",
+      "type": "expense",
+      "method": "cash",
+      "description": "츄리닝2",
+      "amount": 19800,
+      "totalAmount": 19800,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의료/건강",
+      "displayAmount": 19800,
+      "isCarryOver": false,
+      "runningTotal": 1358264
+    },
+    {
+      "id": 1795672860549,
+      "date": "2026-11-19",
+      "type": "expense",
+      "method": "cash",
+      "description": "잠옷2",
+      "amount": 39840,
+      "totalAmount": 39840,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의류/미용"
+    },
+    {
+      "id": 1795672860550,
+      "date": "2026-11-19",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860551,
+      "date": "2026-11-19",
+      "type": "expense",
+      "method": "cash",
+      "description": "우유, 건어물간식",
+      "amount": 17740,
+      "totalAmount": 17740,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "간식"
+    },
+    {
+      "id": 1795672860552,
+      "date": "2026-11-19",
+      "type": "expense",
+      "method": "cash",
+      "description": "비누",
+      "amount": 1900,
+      "totalAmount": 1900,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "생필품"
+    },
+    {
+      "id": 1795672860553,
+      "date": "2026-11-19",
+      "type": "expense",
+      "method": "cash",
+      "description": "반팔내의2",
+      "amount": 18900,
+      "totalAmount": 18900,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의료/건강",
+      "displayAmount": 18900,
+      "isCarryOver": false,
+      "runningTotal": 1379884
+    },
+    {
+      "id": 1795672860554,
+      "date": "2026-11-19",
+      "type": "expense",
+      "method": "cash",
+      "description": "커트",
+      "amount": 12000,
+      "totalAmount": 12000,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860555,
+      "date": "2026-11-19",
+      "type": "expense",
+      "method": "cash",
+      "description": "의자",
+      "amount": 50500,
+      "totalAmount": 50500,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "기타지출"
+    },
+    {
+      "id": 1795672860556,
+      "date": "2026-11-19",
+      "type": "income",
+      "method": "cash",
+      "description": "현금시재",
+      "amount": 100000,
+      "userId": "1795672860214",
+      "involvedCount": 1,
+      "totalAmount": 100000,
+      "category": "기타수입"
+    },
+    {
+      "id": 1795672860557,
+      "date": "2026-11-19",
+      "type": "expense",
+      "method": "cash",
+      "description": "외식",
+      "amount": 22910,
+      "totalAmount": 22910,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "식사/외식"
+    },
+    {
+      "id": 1795672860558,
+      "date": "2026-11-19",
+      "type": "expense",
+      "method": "cash",
+      "description": "트레이닝세트",
+      "amount": 25900,
+      "totalAmount": 25900,
+      "involvedUserIds": [
+        "1795672860214"
+      ],
+      "involvedCount": 1,
+      "category": "의료/건강",
+      "displayAmount": 25900,
+      "isCarryOver": false,
+      "runningTotal": 1368574
+    }
+  ],
+  "categories": {
+    "income": [
+      "용돈",
+      "급여/수당",
+      "후원금",
+      "이월/입금",
+      "이자/환급",
+      "기타수입"
+    ],
+    "expense": [
+      "간식",
+      "식품",
+      "식사/외식",
+      "생필품",
+      "의료/건강",
+      "의류/미용",
+      "교통/문화",
+      "기타지출",
+      "보험/저축"
+    ]
+  },
+  "exportDate": "2026-12-01T23:27:00.744Z"
+}
