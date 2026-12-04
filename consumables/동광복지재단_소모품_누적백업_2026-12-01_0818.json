@@ -1,10 +1,20 @@
 {
   "version": "2.0",
   "type": "cumulative_backup",
-  "backupDate": "2026-11-30T23:18:50.927Z",
-  "totalRecords": 795,
-  "period": "2025-11-30 ~ 2026-11-30",
+  "backupDate": "2026-12-04T00:43:58.735Z",
+  "totalRecords": 796,
+  "period": "2025-11-30 ~ 2026-12-01",
   "transactions": [
+    {
+      "id": 1796091578975.8135,
+      "category": "outbound",
+      "date": "2026-12-01",
+      "subType": "출고",
+      "itemName": "스퀴즈 대",
+      "quantity": 1,
+      "location": "출고됨",
+      "department": "지원실"
+    },
     {
       "category": "inbound",
       "date": "2026-11-30",

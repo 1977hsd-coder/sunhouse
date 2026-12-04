@@ -79,7 +79,7 @@
 
         // 구글 스프레드시트 연동 설정
         const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwmiCv86g7KKlS6NlYapvyfPuduBaRWBT6bj0tTh3Ln2QcmEJ_Sdwz_G-2Q-QkaY_ihow/exec';
-        const SHEET_TAB_NAME = 'consumables';
+        const SHEET_TAB_NAME = 'stock';
 
         const formatDateTimeStamp = (dateObj = new Date()) => {
             const pad = (n) => String(n).padStart(2, '0');
@@ -197,7 +197,6 @@
                         setLastSyncedAt(new Date().toISOString());
                         if (isManual) showAlert(`구글 시트에서 최신 데이터를 불러왔습니다. (총 ${data.transactions.length}건)`);
                     } else {
-                        // 시트가 비어있는 초기 상태이고, 현재 PC에 기존 데이터가 있으면 자동으로 시트에 최초 업로드
                         if (!isManual && (transactions.length > 0 || favorites.length > 0)) {
                             await pushToGoogleSheet({ transactions, favorites, purchaseRequests, itemLocations }, true);
                         } else {
@@ -219,7 +218,18 @@
                 fetchFromGoogleSheet(false);
             }, []);
 
-            // 로컬 저장소(localStorage) 반영
+            // 구글 시트 저장 진행 중 실수로 탭 닫기 방지
+            useEffect(() => {
+                const handleBeforeUnload = (e) => {
+                    if (syncStatus === 'saving') {
+                        e.preventDefault();
+                        e.returnValue = '';
+                    }
+                };
+                window.addEventListener('beforeunload', handleBeforeUnload);
+                return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+            }, [syncStatus]);
+
             useEffect(() => localStorage.setItem('consumable_transactions', JSON.stringify(transactions)), [transactions]);
             useEffect(() => localStorage.setItem('consumable_favorites', JSON.stringify(favorites)), [favorites]);
             useEffect(() => localStorage.setItem('consumable_purchase_requests', JSON.stringify(purchaseRequests)), [purchaseRequests]);
@@ -809,10 +819,22 @@
                 showAlert(`엑셀용 누적 기록(CSV)이 다운로드되었습니다.\n(총 ${transactions.length}건)`);
             };
 
+            // 종료 시: 1) 누적백업(.json) 다운로드 -> 2) 구글 시트 저장 -> 3) 화면 닫기
             const handleExitAndBackup = () => {
-                showConfirm('현재까지 누적된 데이터를 백업(다운로드)하고 종료하시겠습니까?', () => {
+                showConfirm('현재까지 누적된 데이터를\n1) 누적 백업(.json) 다운로드\n2) 구글 시트 저장\n순서로 완료한 뒤 종료하시겠습니까?', async () => {
+                    // 1. 누적 백업 파일(.json) 다운로드
                     handleExportBackup(true);
-                    setTimeout(() => { window.open('','_self').close(); window.close(); }, 600);
+
+                    // 2. 대기 중인 자동 저장 타이머 취소 후 구글 시트 즉시 저장
+                    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+                    await pushToGoogleSheet({ transactions, favorites, purchaseRequests, itemLocations }, true);
+
+                    // 3. 저장 완료 후 화면 닫기 (다운로드/전송 완료 여유 시간 0.8초)
+                    setTimeout(() => {
+                        window.open('', '_self').close();
+                        window.close();
+                        showAlert('누적 백업 파일 저장과 구글 시트 동기화가 모두 완료되었습니다.\n이제 브라우저 탭을 닫으셔도 됩니다.');
+                    }, 800);
                 });
             };
 
@@ -834,6 +856,7 @@
 
                                 saveAutoSnapshot('누적 병합 전 자동 백업');
 
+                                // 입출고 기록 중복 체크 및 병합
                                 const existingIds = new Set(transactions.map(t => t && t.id).filter(id => id !== undefined && id !== null));
                                 const existingSigs = new Set(transactions.map(t => `${t.date}|${t.category}|${t.subType || ''}|${t.department || ''}|${t.itemName}|${t.quantity}`));
                                 
@@ -856,10 +879,13 @@
                                     }
                                 });
 
+                                // 날짜순 정렬
                                 mergedTx.sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
 
+                                // 즐겨찾기 병합
                                 const mergedFavorites = Array.from(new Set([...favorites, ...(Array.isArray(data.favorites) ? data.favorites : [])]));
 
+                                // 구매 신청 병합
                                 const existingReqIds = new Set(purchaseRequests.map(r => r && r.id));
                                 const mergedRequests = [...purchaseRequests];
                                 (Array.isArray(data.purchaseRequests) ? data.purchaseRequests : []).forEach(r => {
@@ -869,6 +895,7 @@
                                     }
                                 });
 
+                                // 보관 위치 병합 (현재 설정 우선 유지, 없는 품목만 백업에서 추가)
                                 const mergedLocations = { ...(data.itemLocations || {}), ...itemLocations };
 
                                 setTransactions(mergedTx);
