@@ -20,7 +20,6 @@
       --amber: #d97706;
       --amber-hover: #b45309;
       --danger: #dc2626;
-      --danger-hover: #b91c1c;
       --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
     }
 
@@ -32,7 +31,7 @@
 
     body {
       font-family: "Pretendard", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 220px);
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 240px);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -88,12 +87,18 @@
       line-height: 1.65;
     }
 
-    /* 구글시트 동기화 상태 배지 */
+    /* 동기화 상태 배지 및 수동 재동기화 버튼 */
+    .sync-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .sync-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 10px 7px 12px;
+      padding: 8px 14px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 700;
@@ -123,23 +128,25 @@
     }
 
     .sync-refresh-btn {
-      border: none;
-      background: rgba(15, 23, 42, 0.06);
-      color: inherit;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
       font-size: 14px;
-      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s ease, transform 0.2s ease;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: all 0.15s ease;
     }
 
-    .sync-refresh-btn:hover {
-      background: rgba(15, 23, 42, 0.12);
+    .sync-refresh-btn:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #93c5fd;
+      transform: translateY(-1px);
     }
 
     .sync-refresh-btn:disabled {
@@ -154,7 +161,7 @@
       background: #ffffff;
       color: #1e293b;
       border: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 9px 16px;
       border-radius: 12px;
       font-size: 14px;
       font-weight: 700;
@@ -171,7 +178,7 @@
       transform: translateY(-1px);
     }
 
-    /* 메인 영역 및 2x2 카드 그리드 */
+    /* 메인 2x2 카드 그리드 */
     main {
       max-width: 1040px;
       width: 100%;
@@ -227,12 +234,11 @@
       flex-shrink: 0;
     }
 
-    .icon-stock { background: #eff6ff; }
+    .icon-consumables { background: #eff6ff; }
     .icon-book { background: #ecfdf5; }
     .icon-waitlist { background: #f5f3ff; }
     .icon-cash { background: #fffbeb; }
 
-    /* 잠금 상태 배지 */
     .lock-badge {
       display: inline-flex;
       align-items: center;
@@ -294,7 +300,7 @@
       transition: background 0.15s ease;
     }
 
-    .menu-card:hover .btn-stock { background: var(--primary-hover); }
+    .menu-card:hover .btn-consumables { background: var(--primary-hover); }
     .btn-book { background: var(--green); }
     .menu-card:hover .btn-book { background: var(--green-hover); }
     .btn-waitlist { background: var(--purple); }
@@ -302,7 +308,7 @@
     .btn-cash { background: var(--amber); }
     .menu-card:hover .btn-cash { background: var(--amber-hover); }
 
-    /* 하단 안내 박스 */
+    /* 하단 안내 및 푸터 */
     .notice-box {
       margin-top: 28px;
       background: #ffffff;
@@ -340,7 +346,7 @@
       color: #0f172a;
     }
 
-    /* 모달 공통 스타일 */
+    /* 모달 공통 */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -538,7 +544,7 @@
       background: #e2e8f0;
     }
 
-    /* 관리자 설정 내부 섹션 */
+    /* 관리자 설정 섹션 */
     .admin-section {
       margin-bottom: 24px;
     }
@@ -602,6 +608,7 @@
       border-radius: 10px;
       outline: none;
       letter-spacing: 2px;
+      color: #0f172a;
     }
 
     .small-input::placeholder {
@@ -677,6 +684,31 @@
       gap: 10px;
     }
 
+    /* 연결 진단 로그 */
+    .diag-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .diag-log {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 190px;
+      overflow-y: auto;
+      border: 1px solid #334155;
+    }
+
     /* 토스트 알림 */
     .toast {
       position: fixed;
@@ -711,6 +743,7 @@
   </style>
 </head>
 <body>
+  <!-- 상단 헤더 -->
   <header>
     <div class="header-top">
       <div>
@@ -718,9 +751,17 @@
         <h1>통합 관리 시스템 포털</h1>
       </div>
       <div class="header-controls">
-        <div class="sync-pill syncing" id="syncStatusPill">
-          <span id="syncStatusText">🔄 시트 동기화 중...</span>
-          <button type="button" class="sync-refresh-btn" id="manualRefreshBtn" title="구글 시트에서 비밀번호 다시 불러오기" aria-label="새로고침">↻</button>
+        <div class="sync-group">
+          <div class="sync-pill syncing" id="syncStatusPill">
+            <span id="syncStatusText">🔄 시트 동기화 중...</span>
+          </div>
+          <button
+            type="button"
+            class="sync-refresh-btn"
+            id="manualRefreshBtn"
+            title="구글 시트에서 비밀번호 다시 불러오기"
+            aria-label="구글 시트 다시 불러오기"
+          >🔄</button>
         </div>
         <button type="button" class="admin-btn" id="openAdminBtn">
           🔐 관리자 설정
@@ -728,17 +769,18 @@
       </div>
     </div>
     <p class="subtitle">
-      업무에 필요한 관리 프로그램을 선택해 주세요. 각 프로그램의 업무 데이터는 브라우저 저장소(<code>localStorage</code>) 및 정기 백업을 기반으로 운영되며, 포털 비밀번호는 구글 시트(<code>passwords</code>)를 통해 모든 기기에 실시간으로 동기화됩니다.
+      업무에 필요한 관리 프로그램을 선택해 주세요. 각 프로그램의 업무 데이터는 브라우저 저장소(<code>localStorage</code>)를 기반으로 동작하며, 포털 비밀번호는 구글 시트(<code>passwords</code>)와 실시간으로 동기화됩니다.
     </p>
   </header>
 
+  <!-- 메인 2x2 업무 카드 그리드 -->
   <main>
     <div class="grid">
-      <!-- 1. 소모품 관리 -->
+      <!-- 1. 소모품 관리대장 -->
       <a class="menu-card" href="./consumables/index.html" data-menu="consumables" data-name="소모품 관리대장">
         <div>
           <div class="card-header">
-            <div class="icon-box icon-stock">📦</div>
+            <div class="icon-box icon-consumables">📦</div>
             <span class="lock-badge unlocked" id="badge-consumables">🔓 잠금 없음</span>
           </div>
           <div class="card-title">소모품 관리대장</div>
@@ -749,7 +791,7 @@
             경로: <code>/consumables/index.html</code> · 누적 백업/병합 지원
           </div>
         </div>
-        <div class="btn btn-stock">소모품 관리 열기 →</div>
+        <div class="btn btn-consumables">소모품 관리 열기 →</div>
       </a>
 
       <!-- 2. 도서 관리 -->
@@ -764,28 +806,28 @@
             보유 도서 목록, 대출·반납 현황 및 도서 자료 관리를 위한 공간입니다.
           </p>
           <div class="card-meta">
-            경로: <code>/book/index.html</code> · 준비·연결용 경로
+            경로: <code>/book/index.html</code> · 도서 대장 연결 경로
           </div>
         </div>
         <div class="btn btn-book">도서 관리 열기 →</div>
       </a>
 
-      <!-- 3. 대기자 관리 -->
-      <a class="menu-card" href="./waitlist/index.html" data-menu="waitlist" data-name="대기자 관리">
+      <!-- 3. 입소관리 -->
+      <a class="menu-card" href="./waitlist/index.html" data-menu="waitlist" data-name="입소관리">
         <div>
           <div class="card-header">
             <div class="icon-box icon-waitlist">📝</div>
             <span class="lock-badge unlocked" id="badge-waitlist">🔓 잠금 없음</span>
           </div>
-          <div class="card-title">대기자 관리</div>
+          <div class="card-title">입소관리</div>
           <p class="card-desc">
-            입소·이용 대기자 명단, 접수일·상담 이력 및 대기 순번 현황을 체계적으로 관리합니다.
+            입소 대기자 명단, 접수일·상담 이력 및 입소 진행 현황을 체계적으로 관리합니다.
           </p>
           <div class="card-meta">
-            경로: <code>/waitlist/index.html</code> · 준비·연결용 경로
+            경로: <code>/waitlist/index.html</code> · 입소관리 연결 경로
           </div>
         </div>
-        <div class="btn btn-waitlist">대기자 관리 열기 →</div>
+        <div class="btn btn-waitlist">입소관리 열기 →</div>
       </a>
 
       <!-- 4. 금전출납 관리 -->
@@ -800,21 +842,23 @@
             수입·지출 내역 기록, 일별·월별 잔액 자동 계산 및 출납부 인쇄·백업 기능을 제공합니다.
           </p>
           <div class="card-meta">
-            경로: <code>/cash/index.html</code> · 준비·연결용 경로
+            경로: <code>/cash/index.html</code> · 출납부 연결 경로
           </div>
         </div>
         <div class="btn btn-cash">금전출납 관리 열기 →</div>
       </a>
     </div>
 
+    <!-- 하단 운영 안내 -->
     <div class="notice-box">
       <strong>💡 폴더 구조 및 구글 시트 비밀번호 연동 안내</strong><br />
-      · 저장소 구조는 <code>index.html</code>(메인), <code>consumables/index.html</code>(소모품), <code>book/index.html</code>(도서), <code>waitlist/index.html</code>(대기자), <code>cash/index.html</code>(금전출납) 형태로 맞춰 주세요.<br />
-      · 업무별 비밀번호(숫자 6자리)는 우측 상단 <strong>[🔐 관리자 설정]</strong>에서 관리하며, 저장 즉시 구글 시트(<code>passwords</code>)에 암호화되어 모든 기기에 자동 동기화됩니다. (초기 관리자 비밀번호: <code>000000</code>)<br />
-      · 개인정보 및 업무 데이터가 담긴 <code>.json</code> 백업 파일은 GitHub 저장소에 올리지 마시고 PC 또는 구글 드라이브 등 별도 백업 폴더에 안전하게 보관해 주세요.
+      · 저장소 구조는 <code>index.html</code>(메인), <code>consumables/index.html</code>(소모품), <code>book/index.html</code>(도서), <code>waitlist/index.html</code>(입소관리), <code>cash/index.html</code>(금전출납) 형태로 맞춰 주세요.<br />
+      · 업무별 비밀번호(숫자 6자리)는 우측 상단 <strong>[🔐 관리자 설정]</strong>에서 관리하며, 저장 시 구글 시트(<code>passwords</code>)에 암호화되어 모든 기기에 동기화됩니다. (초기 관리자 비밀번호: <code>000000</code>)<br />
+      · 개인정보 및 업무 데이터가 담긴 <code>.json</code> 백업 파일은 외부 저장소에 올리지 마시고 PC 또는 구글 드라이브 등 안전한 백업 폴더에 보관해 주세요.
     </div>
   </main>
 
+  <!-- 푸터 -->
   <footer>
     <span>동광복지재단 해뜨는집 통합 관리 포털</span>
     <span>폴더 구조: <code>/</code> · <code>/consumables/</code> · <code>/book/</code> · <code>/waitlist/</code> · <code>/cash/</code></span>
@@ -835,6 +879,7 @@
           class="pin-input"
           maxlength="6"
           inputmode="numeric"
+          pattern="[0-9]*"
           autocomplete="off"
           placeholder="숫자 6자리 입력"
         />
@@ -865,6 +910,7 @@
           class="pin-input"
           maxlength="6"
           inputmode="numeric"
+          pattern="[0-9]*"
           autocomplete="off"
           placeholder="관리자 숫자 6자리"
         />
@@ -885,16 +931,25 @@
         <button type="button" class="modal-close" data-close="adminManageModal" aria-label="닫기">&times;</button>
       </div>
       <div class="modal-body">
-        <!-- 4개 업무별 비밀번호 설정 -->
+        <!-- 섹션 1: 4개 업무별 비밀번호 설정 -->
         <div class="admin-section">
           <div class="section-title">📂 업무별 비밀번호 관리 (숫자 6자리)</div>
           <div id="menuSettingsList"></div>
         </div>
 
-        <!-- 관리자 비밀번호 변경 -->
+        <!-- 섹션 2: 관리자 비밀번호 변경 -->
         <div class="admin-section">
           <div class="section-title">🔑 관리자 비밀번호 변경 (숫자 6자리)</div>
           <div class="admin-pw-form">
+            <input
+              type="password"
+              id="currentAdminPin"
+              class="small-input"
+              maxlength="6"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="현재 관리자 비밀번호 (숫자 6자리)"
+            />
             <div class="admin-pw-inputs">
               <input
                 type="password"
@@ -919,10 +974,19 @@
             <button type="button" class="action-btn primary" id="saveAdminPinBtn">변경 저장</button>
           </div>
         </div>
+
+        <!-- 섹션 3: 구글 시트 연결 진단 -->
+        <div class="admin-section">
+          <div class="diag-header">
+            <div class="section-title" style="margin-bottom: 0;">🩺 구글 시트 연결 진단</div>
+            <button type="button" class="small-btn outline" id="runDiagBtn">연결 테스트 실행</button>
+          </div>
+          <div class="diag-log" id="diagLogBox">아직 진단이 실행되지 않았습니다. [연결 테스트 실행] 버튼을 눌러 Apps Script 연동 상태를 확인하세요.</div>
+        </div>
       </div>
       <div class="modal-footer">
         <span id="modalLastSyncText">최근 동기화: 확인 중...</span>
-        <button type="button" class="small-btn outline" id="modalReloadSheetBtn">↻ 구글 시트에서 다시 불러오기</button>
+        <button type="button" class="small-btn outline" id="modalReloadSheetBtn">🔄 구글 시트에서 다시 불러오기</button>
       </div>
     </div>
   </div>
@@ -932,544 +996,671 @@
 
   <script>
     (function () {
-      // 구글 시트 Apps Script 웹 앱 설정
+      'use strict';
+
+      // Google Apps Script 단일 웹 앱 URL
       const GAS_URL = 'https://script.google.com/macros/s/AKfycbwmiCv86g7KKlS6NlYapvyfPuduBaRWBT6bj0tTh3Ln2QcmEJ_Sdwz_G-2Q-QkaY_ihow/exec';
       const SHEET_NAME = 'passwords';
-      const STORAGE_KEY = 'sunhouse_portal_passwords_v2';
+      const STORAGE_KEY = 'sunhouse_portal_auth_v2';
       const SALT = 'SH_PORTAL_2026_DKWF#';
       const DEFAULT_ADMIN_PIN = '000000';
 
       const MENUS = [
         { id: 'consumables', name: '소모품 관리대장', icon: '📦', href: './consumables/index.html' },
         { id: 'book', name: '도서 관리', icon: '📚', href: './book/index.html' },
-        { id: 'waitlist', name: '대기자 관리', icon: '📝', href: './waitlist/index.html' },
+        { id: 'waitlist', name: '입소관리', icon: '📝', href: './waitlist/index.html' },
         { id: 'cash', name: '금전출납 관리', icon: '💰', href: './cash/index.html' }
       ];
 
-      /**
-       * HTTPS 및 file:// 환경 모두에서 동일하게 동작하는 순수 JS 솔트 해시 함수
-       * 평문 비밀번호를 저장하지 않고 16진수 해시 문자열로 변환합니다.
-       */
-      function hashPin(pin, context) {
-        const str = SALT + context + ':' + pin;
-        let h1 = 0xdeadbeef ^ str.length;
-        let h2 = 0x41c6ce57 ^ str.length;
-        for (let i = 0; i < str.length; i++) {
-          const ch = str.charCodeAt(i);
-          h1 = Math.imul(h1 ^ ch, 2654435761);
-          h2 = Math.imul(h2 ^ ch, 1597334677);
+      // 샌드박스/미리보기 환경에서도 오류 없이 동작하는 안전한 스토리지 래퍼
+      const memoryStore = {};
+      const safeStorage = {
+        getItem: function (key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+          }
+        },
+        setItem: function (key, value) {
+          memoryStore[key] = String(value);
+          try {
+            window.localStorage.setItem(key, String(value));
+          } catch (e) {
+            // localStorage 차단 시 메모리 폴백 유지
+          }
         }
-        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-        return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(16, '0');
+      };
+
+      // 모든 환경(file://, http://, https://)에서 동일하게 동작하는 순수 JS 이중 해시 (FNV-1a + DJB2)
+      function hashPin(pin) {
+        const input = SALT + String(pin) + '#SUNHOUSE';
+        let h1 = 0x811c9dc5;
+        let h2 = 5381;
+        for (let i = 0; i < input.length; i++) {
+          const c = input.charCodeAt(i);
+          h1 ^= c;
+          h1 = Math.imul(h1, 0x01000193);
+          h2 = ((h2 << 5) + h2) ^ c;
+        }
+        return (h1 >>> 0).toString(16).padStart(8, '0') + '_' + (h2 >>> 0).toString(16).padStart(8, '0');
       }
 
-      // 기본 보안 설정 객체 생성
-      function createDefaultConfig() {
+      // 기본 인증 상태 생성
+      function createDefaultState() {
         return {
-          adminHash: hashPin(DEFAULT_ADMIN_PIN, 'admin'),
+          adminHash: hashPin(DEFAULT_ADMIN_PIN),
           isDefaultAdmin: true,
           menus: {
-            consumables: null,
-            book: null,
-            waitlist: null,
-            cash: null
+            consumables: '',
+            book: '',
+            waitlist: '',
+            cash: ''
           },
           updatedAt: ''
         };
       }
 
-      // 데이터 구조 정규화 (누락된 키 보정)
-      function normalizeConfig(data) {
-        const base = createDefaultConfig();
-        if (!data || typeof data !== 'object' || typeof data.adminHash !== 'string' || !data.adminHash) {
-          return base;
-        }
-        const sourceMenus = data.menus || data.tasks || {};
+      // 외부/로컬 데이터 정규화
+      function normalizeState(raw) {
+        const base = createDefaultState();
+        if (!raw || typeof raw !== 'object') return base;
         return {
-          adminHash: data.adminHash,
-          isDefaultAdmin: Boolean(data.isDefaultAdmin),
+          adminHash: typeof raw.adminHash === 'string' && raw.adminHash.length > 0 ? raw.adminHash : base.adminHash,
+          isDefaultAdmin: typeof raw.isDefaultAdmin === 'boolean' ? raw.isDefaultAdmin : base.isDefaultAdmin,
           menus: {
-            consumables: sourceMenus.consumables || null,
-            book: sourceMenus.book || null,
-            waitlist: sourceMenus.waitlist || null,
-            cash: sourceMenus.cash || null
+            consumables: raw.menus && typeof raw.menus.consumables === 'string' ? raw.menus.consumables : '',
+            book: raw.menus && typeof raw.menus.book === 'string' ? raw.menus.book : '',
+            waitlist: raw.menus && typeof raw.menus.waitlist === 'string' ? raw.menus.waitlist : '',
+            cash: raw.menus && typeof raw.menus.cash === 'string' ? raw.menus.cash : ''
           },
-          updatedAt: data.updatedAt || ''
+          updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : ''
         };
       }
 
-      // localStorage 캐시 로드
-      function loadLocalCache() {
+      function loadLocalState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            return normalizeConfig(JSON.parse(raw));
-          }
+          const saved = safeStorage.getItem(STORAGE_KEY);
+          if (!saved) return createDefaultState();
+          return normalizeState(JSON.parse(saved));
         } catch (e) {
-          console.error('로컬 캐시 로드 오류:', e);
-        }
-        return createDefaultConfig();
-      }
-
-      // localStorage 캐시 저장
-      function saveLocalCache(cfg) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-        } catch (e) {
-          console.error('로컬 캐시 저장 오류:', e);
+          return createDefaultState();
         }
       }
 
-      let config = loadLocalCache();
-      let pendingMenu = null;
-      let isUploading = false;
-      let toastTimer = null;
-
-      // 현재 시각 포맷 (HH:MM)
-      function formatShortTime(date) {
-        const d = date || new Date();
-        const hh = String(d.getHours()).padStart(2, '0');
-        const mm = String(d.getMinutes()).padStart(2, '0');
-        return hh + ':' + mm;
-      }
-
-      // 숫자 6자리 입력 제한
-      function enforceNumericInput(inputEl) {
-        inputEl.addEventListener('input', function () {
-          this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
-        });
+      function saveLocalState(state) {
+        try {
+          safeStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // 저장 실패 시 무시
+        }
       }
 
       function isValidPin(pin) {
-        return /^\d{6}$/.test(pin);
+        return /^\d{6}$/.test(String(pin));
       }
 
-      // 토스트 알림
-      function showToast(message) {
-        const toast = document.getElementById('toast');
-        toast.textContent = message;
-        toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.remove('show');
-        }, 2800);
+      function formatNow() {
+        const d = new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' +
+          pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
       }
 
-      // 오입력 흔들림 효과
-      function triggerShake(element) {
-        element.classList.remove('shake');
-        void element.offsetWidth;
-        element.classList.add('shake');
-      }
-
-      // 상단 동기화 상태 배지 및 모달 푸터 갱신
-      function setSyncStatus(state, detailText) {
-        const pill = document.getElementById('syncStatusPill');
-        const textEl = document.getElementById('syncStatusText');
-        const refreshBtn = document.getElementById('manualRefreshBtn');
-        const modalSyncText = document.getElementById('modalLastSyncText');
-
-        pill.className = 'sync-pill ' + state;
-        refreshBtn.disabled = (state === 'syncing');
-
-        if (state === 'syncing') {
-          textEl.textContent = detailText || '🔄 시트 동기화 중...';
-        } else if (state === 'synced') {
-          textEl.textContent = detailText || ('☁️ 구글시트 연동됨 (' + formatShortTime() + ')');
-          if (modalSyncText) {
-            modalSyncText.textContent = '최근 동기화: ' + (config.updatedAt || new Date().toLocaleString('ko-KR'));
-          }
-        } else {
-          textEl.textContent = detailText || '⚠️ 오프라인(캐시)';
-          if (modalSyncText) {
-            modalSyncText.textContent = '최근 동기화: 오프라인 캐시 사용 중';
-          }
+      // 응답 텍스트를 안전하게 파싱하여 HTML 로그인 리다이렉트 및 JSON 오류 구분
+      function parseSafeJson(text) {
+        const trimmed = (text || '').trim();
+        const lower = trimmed.toLowerCase();
+        if (!trimmed) {
+          return { ok: true, data: {} };
         }
-      }
-
-      // 카드 잠금 상태 배지 업데이트
-      function updateCardBadges() {
-        MENUS.forEach(menu => {
-          const badge = document.getElementById('badge-' + menu.id);
-          if (!badge) return;
-          const isLocked = Boolean(config.menus[menu.id]);
-          if (isLocked) {
-            badge.className = 'lock-badge locked';
-            badge.textContent = '🔒 비밀번호 잠금';
-          } else {
-            badge.className = 'lock-badge unlocked';
-            badge.textContent = '🔓 잠금 없음';
-          }
-        });
-      }
-
-      // 구글 시트에서 비밀번호 설정 불러오기 (GET)
-      async function fetchFromGoogleSheets(showFeedbackToast) {
-        setSyncStatus('syncing', '🔄 시트 동기화 중...');
-        const modalReloadBtn = document.getElementById('modalReloadSheetBtn');
-        if (modalReloadBtn) modalReloadBtn.disabled = true;
-
+        if (lower.indexOf('<!doctype') !== -1 || lower.indexOf('<html') !== -1) {
+          return { ok: false, errorType: 'HTML_LOGIN_REDIRECT', message: 'HTML 로그인/권한 페이지가 반환되었습니다.' };
+        }
         try {
-          const url = GAS_URL + '?sheet=' + encodeURIComponent(SHEET_NAME) + '&t=' + Date.now();
-          const response = await fetch(url, {
-            method: 'GET',
-            redirect: 'follow'
-          });
-
-          if (!response.ok) {
-            throw new Error('HTTP ' + response.status);
-          }
-
-          const data = await response.json();
-
-          // 시트에 저장된 유효한 비밀번호 설정이 있는 경우
-          if (data && typeof data === 'object' && typeof data.adminHash === 'string' && data.adminHash) {
-            config = normalizeConfig(data);
-            saveLocalCache(config);
-          } else {
-            // 빈 객체({})가 반환된 경우 초기 기본값 유지
-            config = createDefaultConfig();
-            saveLocalCache(config);
-          }
-
-          updateCardBadges();
-          if (document.getElementById('adminManageModal').classList.contains('active')) {
-            renderAdminManageList();
-          }
-
-          setSyncStatus('synced', '☁️ 구글시트 연동됨 (' + formatShortTime() + ')');
-          if (showFeedbackToast) {
-            showToast('구글 시트에서 최신 비밀번호 설정을 불러왔습니다.');
-          }
+          const parsed = JSON.parse(trimmed);
+          return { ok: true, data: parsed };
         } catch (err) {
-          console.error('구글 시트 불러오기 실패:', err);
-          setSyncStatus('offline', '⚠️ 오프라인(캐시)');
-          if (showFeedbackToast) {
-            showToast('구글 시트 연결에 실패했습니다. 로컬 캐시를 사용합니다.');
-          }
-        } finally {
-          if (modalReloadBtn) modalReloadBtn.disabled = false;
+          return { ok: false, errorType: 'JSON_PARSE_ERROR', message: 'JSON 파싱 실패: ' + err.message };
         }
       }
 
-      // 관리자 모달 내 저장/해제 버튼 일괄 비활성화/활성화
-      function setAdminButtonsDisabled(disabled) {
-        isUploading = disabled;
-        document.querySelectorAll('#adminManageModal button').forEach(btn => {
-          if (btn.classList.contains('modal-close')) return;
-          if (btn.hasAttribute('data-clear')) {
-            const menuId = btn.getAttribute('data-clear');
-            btn.disabled = disabled || !config.menus[menuId];
-          } else {
-            btn.disabled = disabled;
-          }
-        });
+      // 단일 GAS_URL 통신 함수 (GET / POST)
+      async function requestGas(method, bodyObj) {
+        const isGet = method === 'GET';
+        const url = isGet
+          ? GAS_URL + '?sheet=' + encodeURIComponent(SHEET_NAME) + '&t=' + Date.now()
+          : GAS_URL;
+
+        const options = isGet
+          ? { method: 'GET', redirect: 'follow', cache: 'no-store' }
+          : {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(bodyObj)
+            };
+
+        const response = await fetch(url, options);
+        const text = await response.text();
+        const parsed = parseSafeJson(text);
+
+        return {
+          status: response.status,
+          ok: response.ok && parsed.ok,
+          data: parsed.ok ? parsed.data : null,
+          errorType: parsed.ok ? null : parsed.errorType,
+          errorMessage: parsed.ok ? '' : parsed.message,
+          rawSnippet: text.slice(0, 160)
+        };
       }
 
-      // 구글 시트에 비밀번호 설정 저장 (POST)
-      async function pushToGoogleSheets(successMessage) {
-        config.updatedAt = new Date().toLocaleString('ko-KR');
-        saveLocalCache(config);
-        updateCardBadges();
-        setSyncStatus('syncing', '🔄 시트 저장 중...');
-        setAdminButtonsDisabled(true);
+      // 앱 전역 상태
+      let authState = loadLocalState();
+      let pendingTarget = null;
+      let isSyncing = false;
+      let toastTimer = null;
 
-        try {
-          const response = await fetch(GAS_URL, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: {
-              'Content-Type': 'text/plain;charset=utf-8'
-            },
-            body: JSON.stringify({
+      // DOMContentLoaded 이후 모든 요소 조회 및 이벤트 바인딩
+      document.addEventListener('DOMContentLoaded', function () {
+        const els = {
+          syncStatusPill: document.getElementById('syncStatusPill'),
+          syncStatusText: document.getElementById('syncStatusText'),
+          manualRefreshBtn: document.getElementById('manualRefreshBtn'),
+          openAdminBtn: document.getElementById('openAdminBtn'),
+          taskAuthModal: document.getElementById('taskAuthModal'),
+          taskAuthBox: document.getElementById('taskAuthBox'),
+          taskAuthTitle: document.getElementById('taskAuthTitle'),
+          taskAuthDesc: document.getElementById('taskAuthDesc'),
+          taskPinInput: document.getElementById('taskPinInput'),
+          taskAuthError: document.getElementById('taskAuthError'),
+          taskAuthSubmit: document.getElementById('taskAuthSubmit'),
+          adminAuthModal: document.getElementById('adminAuthModal'),
+          adminAuthBox: document.getElementById('adminAuthBox'),
+          defaultAdminHint: document.getElementById('defaultAdminHint'),
+          adminPinInput: document.getElementById('adminPinInput'),
+          adminAuthError: document.getElementById('adminAuthError'),
+          adminAuthSubmit: document.getElementById('adminAuthSubmit'),
+          adminManageModal: document.getElementById('adminManageModal'),
+          menuSettingsList: document.getElementById('menuSettingsList'),
+          currentAdminPin: document.getElementById('currentAdminPin'),
+          newAdminPin: document.getElementById('newAdminPin'),
+          confirmAdminPin: document.getElementById('confirmAdminPin'),
+          adminChangeError: document.getElementById('adminChangeError'),
+          saveAdminPinBtn: document.getElementById('saveAdminPinBtn'),
+          runDiagBtn: document.getElementById('runDiagBtn'),
+          diagLogBox: document.getElementById('diagLogBox'),
+          modalLastSyncText: document.getElementById('modalLastSyncText'),
+          modalReloadSheetBtn: document.getElementById('modalReloadSheetBtn'),
+          toast: document.getElementById('toast')
+        };
+
+        // 토스트 표시
+        function showToast(message) {
+          if (!els.toast) return;
+          els.toast.textContent = message;
+          els.toast.classList.add('show');
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            els.toast.classList.remove('show');
+          }, 2800);
+        }
+
+        // 흔들림 애니메이션
+        function triggerShake(boxEl) {
+          if (!boxEl) return;
+          boxEl.classList.remove('shake');
+          void boxEl.offsetWidth;
+          boxEl.classList.add('shake');
+        }
+
+        // 숫자만 입력 허용
+        function enforceNumeric(inputEl) {
+          if (!inputEl) return;
+          inputEl.addEventListener('input', function () {
+            inputEl.value = inputEl.value.replace(/\D/g, '').slice(0, 6);
+          });
+        }
+
+        // 동기화 상태 배지 업데이트
+        function setSyncStatus(mode, text) {
+          if (!els.syncStatusPill || !els.syncStatusText) return;
+          els.syncStatusPill.className = 'sync-pill ' + mode;
+          els.syncStatusText.textContent = text;
+        }
+
+        // 최근 동기화 텍스트 업데이트
+        function updateSyncFooterText() {
+          if (!els.modalLastSyncText) return;
+          els.modalLastSyncText.textContent = authState.updatedAt
+            ? '최근 저장 시각: ' + authState.updatedAt
+            : '최근 저장 시각: 기록 없음 (초기 상태)';
+        }
+
+        // 카드 잠금 배지 갱신
+        function renderLockBadges() {
+          MENUS.forEach(function (menu) {
+            const badge = document.getElementById('badge-' + menu.id);
+            if (!badge) return;
+            const isLocked = Boolean(authState.menus[menu.id]);
+            badge.className = 'lock-badge ' + (isLocked ? 'locked' : 'unlocked');
+            badge.textContent = isLocked ? '🔒 비밀번호 잠금' : '🔓 잠금 없음';
+          });
+          updateSyncFooterText();
+        }
+
+        // 모달 열기/닫기
+        function openModal(modalEl) {
+          if (!modalEl) return;
+          modalEl.classList.add('active');
+          modalEl.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeModal(modalEl) {
+          if (!modalEl) return;
+          modalEl.classList.remove('active');
+          modalEl.setAttribute('aria-hidden', 'true');
+        }
+
+        function closeAllModals() {
+          closeModal(els.taskAuthModal);
+          closeModal(els.adminAuthModal);
+          closeModal(els.adminManageModal);
+          pendingTarget = null;
+        }
+
+        // 구글 시트에서 비밀번호 불러오기
+        async function syncFromSheet(showFeedback) {
+          if (isSyncing) return;
+          isSyncing = true;
+          setSyncStatus('syncing', '🔄 시트 동기화 중...');
+          if (els.manualRefreshBtn) els.manualRefreshBtn.disabled = true;
+          if (els.modalReloadSheetBtn) els.modalReloadSheetBtn.disabled = true;
+
+          try {
+            const res = await requestGas('GET');
+            if (!res.ok) {
+              throw new Error(res.errorMessage || 'HTTP ' + res.status);
+            }
+
+            // 빈 객체({})가 반환된 경우 정상 연동으로 처리하고 기존 로컬/기본 상태 유지
+            if (res.data && typeof res.data === 'object' && Object.keys(res.data).length > 0 && res.data.adminHash) {
+              authState = normalizeState(res.data);
+              saveLocalState(authState);
+            }
+
+            renderLockBadges();
+            if (els.adminManageModal && els.adminManageModal.classList.contains('active')) {
+              renderAdminMenuRows();
+            }
+            setSyncStatus('synced', '☁️ 구글시트 연동됨');
+            if (showFeedback) {
+              showToast('구글 시트에서 최신 비밀번호 설정을 불러왔습니다.');
+            }
+          } catch (err) {
+            setSyncStatus('offline', '⚠️ 오프라인(로컬 캐시)');
+            if (showFeedback) {
+              showToast('구글 시트 연결 실패: 로컬 캐시로 동작합니다.');
+            }
+          } finally {
+            isSyncing = false;
+            if (els.manualRefreshBtn) els.manualRefreshBtn.disabled = false;
+            if (els.modalReloadSheetBtn) els.modalReloadSheetBtn.disabled = false;
+          }
+        }
+
+        // 구글 시트에 비밀번호 저장하기
+        async function saveStateToSheet(nextState) {
+          nextState.updatedAt = formatNow();
+          authState = nextState;
+          saveLocalState(authState);
+          renderLockBadges();
+          setSyncStatus('syncing', '🔄 시트 저장 중...');
+
+          try {
+            const res = await requestGas('POST', {
               sheet: SHEET_NAME,
-              data: config
-            })
+              data: authState
+            });
+            if (!res.ok || (res.data && res.data.status === 'error')) {
+              throw new Error((res.data && res.data.message) || res.errorMessage || '저장 실패');
+            }
+            setSyncStatus('synced', '☁️ 구글시트 연동됨');
+            return true;
+          } catch (err) {
+            setSyncStatus('offline', '⚠️ 오프라인(로컬 캐시)');
+            return false;
+          }
+        }
+
+        // 관리자 설정 모달 내 4개 업무 행 렌더링
+        function renderAdminMenuRows() {
+          if (!els.menuSettingsList) return;
+          els.menuSettingsList.innerHTML = '';
+
+          MENUS.forEach(function (menu) {
+            const isLocked = Boolean(authState.menus[menu.id]);
+            const row = document.createElement('div');
+            row.className = 'task-row';
+
+            const top = document.createElement('div');
+            top.className = 'task-row-top';
+
+            const nameEl = document.createElement('div');
+            nameEl.className = 'task-row-name';
+            nameEl.textContent = menu.icon + ' ' + menu.name;
+
+            const badge = document.createElement('span');
+            badge.className = 'lock-badge ' + (isLocked ? 'locked' : 'unlocked');
+            badge.textContent = isLocked ? '🔒 설정됨' : '🔓 미설정';
+
+            top.appendChild(nameEl);
+            top.appendChild(badge);
+
+            const controls = document.createElement('div');
+            controls.className = 'task-row-controls';
+
+            const input = document.createElement('input');
+            input.type = 'password';
+            input.className = 'small-input';
+            input.maxLength = 6;
+            input.inputMode = 'numeric';
+            input.autocomplete = 'off';
+            input.placeholder = isLocked ? '새 숫자 6자리로 변경' : '숫자 6자리 설정';
+            enforceNumeric(input);
+
+            const saveBtn = document.createElement('button');
+            saveBtn.type = 'button';
+            saveBtn.className = 'small-btn save';
+            saveBtn.textContent = isLocked ? '변경' : '설정';
+
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'small-btn clear';
+            clearBtn.textContent = '잠금 해제';
+            clearBtn.disabled = !isLocked;
+
+            saveBtn.addEventListener('click', async function () {
+              const pin = input.value.trim();
+              if (!isValidPin(pin)) {
+                showToast(menu.name + ' 비밀번호는 숫자 6자리로 입력해 주세요.');
+                input.focus();
+                return;
+              }
+              saveBtn.disabled = true;
+              clearBtn.disabled = true;
+              const nextState = normalizeState(authState);
+              nextState.menus[menu.id] = hashPin(pin);
+              const synced = await saveStateToSheet(nextState);
+              renderAdminMenuRows();
+              showToast(synced
+                ? menu.name + ' 비밀번호가 구글 시트에 저장되었습니다.'
+                : menu.name + ' 비밀번호가 로컬에 저장되었습니다. (시트 연결 확인 필요)');
+            });
+
+            clearBtn.addEventListener('click', async function () {
+              saveBtn.disabled = true;
+              clearBtn.disabled = true;
+              const nextState = normalizeState(authState);
+              nextState.menus[menu.id] = '';
+              const synced = await saveStateToSheet(nextState);
+              renderAdminMenuRows();
+              showToast(synced
+                ? menu.name + ' 잠금이 해제되어 구글 시트에 반영되었습니다.'
+                : menu.name + ' 잠금이 로컬에서 해제되었습니다. (시트 연결 확인 필요)');
+            });
+
+            controls.appendChild(input);
+            controls.appendChild(saveBtn);
+            controls.appendChild(clearBtn);
+
+            row.appendChild(top);
+            row.appendChild(controls);
+            els.menuSettingsList.appendChild(row);
           });
+        }
 
-          if (!response.ok) {
-            throw new Error('HTTP ' + response.status);
+        // 구글 시트 연결 진단 실행
+        async function runDiagnostics() {
+          if (!els.diagLogBox || !els.runDiagBtn) return;
+          els.runDiagBtn.disabled = true;
+          const logs = [];
+          logs.push('[' + formatNow() + '] 구글 시트 연결 진단을 시작합니다...');
+          logs.push('대상 URL: ' + GAS_URL);
+          logs.push('요청 시트: ' + SHEET_NAME);
+          els.diagLogBox.textContent = logs.join('\n');
+
+          try {
+            const res = await requestGas('GET');
+            logs.push('HTTP 상태 코드: ' + res.status);
+
+            if (res.errorType === 'HTML_LOGIN_REDIRECT') {
+              logs.push('결과: ❌ 실패 (HTML 로그인/권한 페이지 반환)');
+              logs.push('해결 가이드: Apps Script [배포 관리]에서 액세스 권한을 "모든 사용자"로 설정하고 "새 버전"으로 재배포해 주세요.');
+            } else if (res.errorType === 'JSON_PARSE_ERROR') {
+              logs.push('결과: ❌ 실패 (' + res.errorMessage + ')');
+              logs.push('응답 미리보기: ' + res.rawSnippet);
+              logs.push('해결 가이드: Apps Script doGet()이 올바른 JSON을 반환하는지 확인해 주세요.');
+            } else if (!res.ok) {
+              logs.push('결과: ❌ 실패 (HTTP ' + res.status + ')');
+              logs.push('응답 미리보기: ' + res.rawSnippet);
+            } else {
+              const keys = res.data && typeof res.data === 'object' ? Object.keys(res.data) : [];
+              logs.push('결과: ✅ 연결 성공 (정상 JSON 응답)');
+              logs.push('수신된 데이터 키: ' + (keys.length > 0 ? keys.join(', ') : '(비어 있음 - 초기 상태)'));
+              setSyncStatus('synced', '☁️ 구글시트 연동됨');
+            }
+          } catch (err) {
+            logs.push('결과: ❌ 네트워크/CORS 오류 발생');
+            logs.push('오류 상세: ' + (err && err.message ? err.message : String(err)));
+            logs.push('해결 가이드: 1) 인터넷 연결 확인 2) file:// 또는 미리보기(iframe)가 아닌 실제 웹(https://)에서 테스트 3) Apps Script "모든 사용자" 배포 확인');
+          } finally {
+            els.diagLogBox.textContent = logs.join('\n');
+            els.runDiagBtn.disabled = false;
           }
-
-          const result = await response.json();
-          if (result && result.status === 'success') {
-            setSyncStatus('synced', '☁️ 구글시트 연동됨 (' + formatShortTime() + ')');
-            showToast(successMessage + ' (구글 시트 동기화 완료)');
-          } else {
-            throw new Error((result && result.message) || '시트 응답 오류');
-          }
-        } catch (err) {
-          console.error('구글 시트 저장 실패:', err);
-          setSyncStatus('offline', '⚠️ 시트 저장 실패(로컬만 반영)');
-          showToast('로컬에는 저장되었으나 구글 시트 동기화에 실패했습니다.');
-        } finally {
-          setAdminButtonsDisabled(false);
-          renderAdminManageList();
         }
-      }
 
-      // 모달 열기/닫기
-      function openModal(modalId) {
-        const modal = document.getElementById(modalId);
-        if (modal) {
-          modal.classList.add('active');
-          modal.setAttribute('aria-hidden', 'false');
-        }
-      }
+        // 업무 카드 클릭 이벤트
+        document.querySelectorAll('.menu-card').forEach(function (card) {
+          card.addEventListener('click', function (e) {
+            const menuId = card.getAttribute('data-menu');
+            const menuName = card.getAttribute('data-name') || '업무';
+            const href = card.getAttribute('href');
+            const savedHash = authState.menus[menuId];
 
-      function closeModal(modalId) {
-        const modal = document.getElementById(modalId);
-        if (modal) {
-          modal.classList.remove('active');
-          modal.setAttribute('aria-hidden', 'true');
-        }
-      }
+            if (!savedHash) {
+              return; // 잠금 없음 -> 기본 링크 이동
+            }
 
-      function closeAllModals() {
-        ['taskAuthModal', 'adminAuthModal', 'adminManageModal'].forEach(closeModal);
-      }
+            e.preventDefault();
+            pendingTarget = { id: menuId, name: menuName, href: href };
+            els.taskAuthTitle.textContent = '🔒 ' + menuName + ' 비밀번호';
+            els.taskAuthDesc.textContent = menuName + ' 프로그램으로 이동하려면 숫자 6자리 비밀번호를 입력해 주세요.';
+            els.taskPinInput.value = '';
+            els.taskAuthError.textContent = '';
+            openModal(els.taskAuthModal);
+            setTimeout(function () { els.taskPinInput.focus(); }, 60);
+          });
+        });
 
-      // 1. 업무 카드 클릭 처리
-      document.querySelectorAll('.menu-card').forEach(card => {
-        card.addEventListener('click', function (e) {
-          const menuId = this.getAttribute('data-menu');
-          const menuName = this.getAttribute('data-name');
-          const href = this.getAttribute('href');
-
-          // 비밀번호가 설정되지 않았으면 바로 이동
-          if (!config.menus[menuId]) {
+        // 업무 비밀번호 확인
+        function verifyTaskPin() {
+          if (!pendingTarget) return;
+          const pin = els.taskPinInput.value.trim();
+          if (!isValidPin(pin)) {
+            els.taskAuthError.textContent = '숫자 6자리를 정확히 입력해 주세요.';
+            triggerShake(els.taskAuthBox);
+            els.taskPinInput.focus();
             return;
           }
 
-          e.preventDefault();
-          pendingMenu = { id: menuId, name: menuName, href: href };
+          if (hashPin(pin) === authState.menus[pendingTarget.id]) {
+            const targetUrl = pendingTarget.href;
+            closeModal(els.taskAuthModal);
+            window.location.href = targetUrl;
+          } else {
+            els.taskAuthError.textContent = '비밀번호가 일치하지 않습니다.';
+            els.taskPinInput.value = '';
+            triggerShake(els.taskAuthBox);
+            els.taskPinInput.focus();
+          }
+        }
 
-          document.getElementById('taskAuthTitle').textContent = '🔒 ' + menuName + ' 잠금 해제';
-          document.getElementById('taskAuthDesc').textContent =
-            menuName + '에 접근하려면 숫자 6자리 비밀번호를 입력해 주세요.';
-          const input = document.getElementById('taskPinInput');
-          input.value = '';
-          document.getElementById('taskAuthError').textContent = '';
+        // 관리자 설정 버튼 클릭
+        if (els.openAdminBtn) {
+          els.openAdminBtn.addEventListener('click', function () {
+            els.adminPinInput.value = '';
+            els.adminAuthError.textContent = '';
+            if (els.defaultAdminHint) {
+              els.defaultAdminHint.style.display = authState.isDefaultAdmin ? 'block' : 'none';
+            }
+            openModal(els.adminAuthModal);
+            setTimeout(function () { els.adminPinInput.focus(); }, 60);
+          });
+        }
 
-          openModal('taskAuthModal');
-          setTimeout(() => input.focus(), 50);
+        // 관리자 PIN 인증
+        function verifyAdminPin() {
+          const pin = els.adminPinInput.value.trim();
+          if (!isValidPin(pin)) {
+            els.adminAuthError.textContent = '관리자 비밀번호는 숫자 6자리입니다.';
+            triggerShake(els.adminAuthBox);
+            els.adminPinInput.focus();
+            return;
+          }
+
+          if (hashPin(pin) === authState.adminHash) {
+            closeModal(els.adminAuthModal);
+            els.currentAdminPin.value = '';
+            els.newAdminPin.value = '';
+            els.confirmAdminPin.value = '';
+            els.adminChangeError.textContent = '';
+            renderAdminMenuRows();
+            updateSyncFooterText();
+            openModal(els.adminManageModal);
+          } else {
+            els.adminAuthError.textContent = '관리자 비밀번호가 일치하지 않습니다.';
+            els.adminPinInput.value = '';
+            triggerShake(els.adminAuthBox);
+            els.adminPinInput.focus();
+          }
+        }
+
+        // 관리자 비밀번호 변경 (3단계 검증)
+        async function handleAdminPinChange() {
+          const curPin = els.currentAdminPin.value.trim();
+          const newPin = els.newAdminPin.value.trim();
+          const confPin = els.confirmAdminPin.value.trim();
+
+          els.adminChangeError.textContent = '';
+
+          if (!isValidPin(curPin)) {
+            els.adminChangeError.textContent = '현재 관리자 비밀번호(숫자 6자리)를 입력해 주세요.';
+            els.currentAdminPin.focus();
+            return;
+          }
+          if (hashPin(curPin) !== authState.adminHash) {
+            els.adminChangeError.textContent = '현재 관리자 비밀번호가 일치하지 않습니다.';
+            els.currentAdminPin.focus();
+            return;
+          }
+          if (!isValidPin(newPin)) {
+            els.adminChangeError.textContent = '새 비밀번호는 숫자 6자리로 입력해 주세요.';
+            els.newAdminPin.focus();
+            return;
+          }
+          if (newPin !== confPin) {
+            els.adminChangeError.textContent = '새 비밀번호와 확인 비밀번호가 일치하지 않습니다.';
+            els.confirmAdminPin.focus();
+            return;
+          }
+
+          els.saveAdminPinBtn.disabled = true;
+          const nextState = normalizeState(authState);
+          nextState.adminHash = hashPin(newPin);
+          nextState.isDefaultAdmin = false;
+
+          const synced = await saveStateToSheet(nextState);
+          els.saveAdminPinBtn.disabled = false;
+          els.currentAdminPin.value = '';
+          els.newAdminPin.value = '';
+          els.confirmAdminPin.value = '';
+          if (els.defaultAdminHint) {
+            els.defaultAdminHint.style.display = 'none';
+          }
+          showToast(synced
+            ? '관리자 비밀번호가 변경되어 구글 시트에 저장되었습니다.'
+            : '관리자 비밀번호가 로컬에 저장되었습니다. (시트 연결 확인 필요)');
+        }
+
+        // 숫자 입력 제한 적용
+        enforceNumeric(els.taskPinInput);
+        enforceNumeric(els.adminPinInput);
+        enforceNumeric(els.currentAdminPin);
+        enforceNumeric(els.newAdminPin);
+        enforceNumeric(els.confirmAdminPin);
+
+        // 버튼 및 엔터키 이벤트 바인딩
+        if (els.taskAuthSubmit) els.taskAuthSubmit.addEventListener('click', verifyTaskPin);
+        if (els.taskPinInput) {
+          els.taskPinInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') verifyTaskPin();
+          });
+        }
+
+        if (els.adminAuthSubmit) els.adminAuthSubmit.addEventListener('click', verifyAdminPin);
+        if (els.adminPinInput) {
+          els.adminPinInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') verifyAdminPin();
+          });
+        }
+
+        if (els.saveAdminPinBtn) els.saveAdminPinBtn.addEventListener('click', handleAdminPinChange);
+        if (els.manualRefreshBtn) {
+          els.manualRefreshBtn.addEventListener('click', function () {
+            syncFromSheet(true);
+          });
+        }
+        if (els.modalReloadSheetBtn) {
+          els.modalReloadSheetBtn.addEventListener('click', function () {
+            syncFromSheet(true);
+          });
+        }
+        if (els.runDiagBtn) {
+          els.runDiagBtn.addEventListener('click', runDiagnostics);
+        }
+
+        // 닫기 버튼 및 배경 클릭으로 모달 닫기
+        document.querySelectorAll('[data-close]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const targetId = btn.getAttribute('data-close');
+            const targetModal = document.getElementById(targetId);
+            closeModal(targetModal);
+            if (targetId === 'taskAuthModal') pendingTarget = null;
+          });
         });
-      });
 
-      // 업무 비밀번호 확인
-      function handleTaskAuthSubmit() {
-        if (!pendingMenu) return;
-        const input = document.getElementById('taskPinInput');
-        const errorEl = document.getElementById('taskAuthError');
-        const pin = input.value.trim();
-
-        if (!isValidPin(pin)) {
-          errorEl.textContent = '숫자 6자리를 정확히 입력해 주세요.';
-          triggerShake(document.getElementById('taskAuthBox'));
-          input.focus();
-          return;
-        }
-
-        const enteredHash = hashPin(pin, pendingMenu.id);
-        if (enteredHash === config.menus[pendingMenu.id]) {
-          const targetHref = pendingMenu.href;
-          closeModal('taskAuthModal');
-          window.location.href = targetHref;
-        } else {
-          errorEl.textContent = '비밀번호가 일치하지 않습니다.';
-          input.value = '';
-          triggerShake(document.getElementById('taskAuthBox'));
-          input.focus();
-        }
-      }
-
-      // 2. 관리자 설정 버튼 클릭 -> 관리자 인증 모달 열기
-      document.getElementById('openAdminBtn').addEventListener('click', function () {
-        const hintEl = document.getElementById('defaultAdminHint');
-        hintEl.style.display = config.isDefaultAdmin ? 'block' : 'none';
-
-        const input = document.getElementById('adminPinInput');
-        input.value = '';
-        document.getElementById('adminAuthError').textContent = '';
-
-        openModal('adminAuthModal');
-        setTimeout(() => input.focus(), 50);
-      });
-
-      // 관리자 인증 확인
-      function handleAdminAuthSubmit() {
-        const input = document.getElementById('adminPinInput');
-        const errorEl = document.getElementById('adminAuthError');
-        const pin = input.value.trim();
-
-        if (!isValidPin(pin)) {
-          errorEl.textContent = '관리자 비밀번호 숫자 6자리를 입력해 주세요.';
-          triggerShake(document.getElementById('adminAuthBox'));
-          input.focus();
-          return;
-        }
-
-        const enteredHash = hashPin(pin, 'admin');
-        if (enteredHash === config.adminHash) {
-          closeModal('adminAuthModal');
-          renderAdminManageList();
-          document.getElementById('newAdminPin').value = '';
-          document.getElementById('confirmAdminPin').value = '';
-          document.getElementById('adminChangeError').textContent = '';
-          document.getElementById('modalLastSyncText').textContent =
-            '최근 동기화: ' + (config.updatedAt || '초기 상태');
-          openModal('adminManageModal');
-        } else {
-          errorEl.textContent = '관리자 비밀번호가 일치하지 않습니다.';
-          input.value = '';
-          triggerShake(document.getElementById('adminAuthBox'));
-          input.focus();
-        }
-      }
-
-      // 3. 관리자 비밀번호 관리 화면 렌더링
-      function renderAdminManageList() {
-        const container = document.getElementById('menuSettingsList');
-        container.innerHTML = '';
-
-        MENUS.forEach(menu => {
-          const isLocked = Boolean(config.menus[menu.id]);
-          const row = document.createElement('div');
-          row.className = 'task-row';
-          row.innerHTML = `
-            <div class="task-row-top">
-              <div class="task-row-name">${menu.icon} ${menu.name}</div>
-              <span class="lock-badge ${isLocked ? 'locked' : 'unlocked'}">
-                ${isLocked ? '🔒 설정됨' : '🔓 미설정'}
-              </span>
-            </div>
-            <div class="task-row-controls">
-              <input
-                type="password"
-                class="small-input"
-                id="input-${menu.id}"
-                maxlength="6"
-                inputmode="numeric"
-                autocomplete="off"
-                placeholder="새 숫자 6자리 입력"
-              />
-              <button type="button" class="small-btn save" data-save="${menu.id}" ${isUploading ? 'disabled' : ''}>저장</button>
-              <button type="button" class="small-btn clear" data-clear="${menu.id}" ${(!isLocked || isUploading) ? 'disabled' : ''}>해제</button>
-            </div>
-          `;
-          container.appendChild(row);
-
-          const pinField = row.querySelector('#input-' + menu.id);
-          enforceNumericInput(pinField);
-
-          // 엔터키로 바로 저장
-          pinField.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-              row.querySelector('[data-save]').click();
+        [els.taskAuthModal, els.adminAuthModal, els.adminManageModal].forEach(function (overlay) {
+          if (!overlay) return;
+          overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) {
+              closeModal(overlay);
+              if (overlay === els.taskAuthModal) pendingTarget = null;
             }
           });
-
-          // 저장 버튼
-          row.querySelector('[data-save]').addEventListener('click', function () {
-            if (isUploading) return;
-            const val = pinField.value.trim();
-            if (!isValidPin(val)) {
-              showToast('숫자 6자리를 정확히 입력해 주세요.');
-              pinField.focus();
-              return;
-            }
-            config.menus[menu.id] = hashPin(val, menu.id);
-            pushToGoogleSheets(menu.name + ' 비밀번호가 저장되었습니다.');
-          });
-
-          // 해제 버튼
-          row.querySelector('[data-clear]').addEventListener('click', function () {
-            if (isUploading) return;
-            config.menus[menu.id] = null;
-            pushToGoogleSheets(menu.name + ' 비밀번호가 해제되었습니다.');
-          });
         });
-      }
 
-      // 관리자 비밀번호 변경 처리
-      document.getElementById('saveAdminPinBtn').addEventListener('click', function () {
-        if (isUploading) return;
-        const newPinEl = document.getElementById('newAdminPin');
-        const confirmPinEl = document.getElementById('confirmAdminPin');
-        const errorEl = document.getElementById('adminChangeError');
-        const newPin = newPinEl.value.trim();
-        const confirmPin = confirmPinEl.value.trim();
-
-        if (!isValidPin(newPin)) {
-          errorEl.textContent = '새 관리자 비밀번호는 숫자 6자리로 입력해 주세요.';
-          newPinEl.focus();
-          return;
-        }
-        if (newPin !== confirmPin) {
-          errorEl.textContent = '새 비밀번호와 확인 비밀번호가 일치하지 않습니다.';
-          confirmPinEl.focus();
-          return;
-        }
-
-        config.adminHash = hashPin(newPin, 'admin');
-        config.isDefaultAdmin = false;
-        newPinEl.value = '';
-        confirmPinEl.value = '';
-        errorEl.textContent = '';
-
-        pushToGoogleSheets('관리자 비밀번호가 변경되었습니다.');
-      });
-
-      // 수동 새로고침 버튼 (헤더 & 모달 내부)
-      document.getElementById('manualRefreshBtn').addEventListener('click', function () {
-        fetchFromGoogleSheets(true);
-      });
-      document.getElementById('modalReloadSheetBtn').addEventListener('click', function () {
-        fetchFromGoogleSheets(true);
-      });
-
-      // 입력 필드 숫자 6자리 제한 적용
-      ['taskPinInput', 'adminPinInput', 'newAdminPin', 'confirmAdminPin'].forEach(id => {
-        enforceNumericInput(document.getElementById(id));
-      });
-
-      // 엔터키 제출 이벤트
-      document.getElementById('taskPinInput').addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') handleTaskAuthSubmit();
-      });
-      document.getElementById('adminPinInput').addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') handleAdminAuthSubmit();
-      });
-
-      document.getElementById('taskAuthSubmit').addEventListener('click', handleTaskAuthSubmit);
-      document.getElementById('adminAuthSubmit').addEventListener('click', handleAdminAuthSubmit);
-
-      // 모달 닫기 버튼 및 배경 클릭
-      document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.addEventListener('click', function () {
-          closeModal(this.getAttribute('data-close'));
-        });
-      });
-
-      document.querySelectorAll('.modal-overlay').forEach(overlay => {
-        overlay.addEventListener('click', function (e) {
-          if (e.target === overlay) {
-            closeModal(overlay.id);
+        // ESC 키로 모달 닫기
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeAllModals();
           }
         });
-      });
 
-      // ESC 키로 모달 닫기
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-          closeAllModals();
-        }
+        // 초기 렌더링 및 구글 시트 자동 동기화
+        renderLockBadges();
+        syncFromSheet(false);
       });
-
-      // 초기 렌더링: 로컬 캐시 즉시 반영 후 구글 시트에서 최신 설정 동기화
-      updateCardBadges();
-      fetchFromGoogleSheets(false);
     })();
   </script>
 </body>
