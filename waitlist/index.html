@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>입소 대기자 명단 관리 (구글 시트 자동 연동)</title>
+    <title>입소 관리 (구글 시트 자동 연동)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -66,7 +66,7 @@
                             </svg>
                         </div>
                         <div>
-                            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">입소 대기자 명단 관리</h1>
+                            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">입소 관리</h1>
                             <p class="text-xs text-slate-500 mt-0.5">동광복지재단 해뜨는집 · 저장 시트: <span class="font-semibold text-emerald-700">waitlist</span></p>
                         </div>
                     </div>
@@ -130,15 +130,36 @@
             </div>
         </header>
 
+        <!-- 입소 대기자 / 입소자 / 전체 탭 전환 영역 -->
+        <nav class="max-w-7xl mx-auto mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="inline-flex p-1 bg-white rounded-2xl shadow-sm border border-slate-200/80 gap-1 self-start">
+                <button type="button" id="tab-waiting" data-tab="waiting" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition bg-blue-600 text-white shadow-sm">
+                    <span>입소 대기자</span>
+                    <span id="count-waiting" class="px-2 py-0.5 text-xs rounded-full bg-white/20 text-white">0</span>
+                </button>
+                <button type="button" id="tab-admitted" data-tab="admitted" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+                    <span>입소자</span>
+                    <span id="count-admitted" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600">0</span>
+                </button>
+                <button type="button" id="tab-all" data-tab="all" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+                    <span>전체 보기</span>
+                    <span id="count-all" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600">0</span>
+                </button>
+            </div>
+            <p id="tab-helper-text" class="text-xs text-slate-500 px-1">
+                입소 대기자를 좌측 <strong>관리</strong> 메뉴의 <strong>입소</strong> 버튼으로 입소자로 전환하여 관리할 수 있습니다.
+            </p>
+        </nav>
+
         <!-- 검색 필터 영역 -->
         <section class="max-w-7xl mx-auto mb-5 p-4 bg-white rounded-2xl shadow-sm border border-slate-200/80">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
                 <div>
-                    <label for="filter-date" class="block text-xs font-semibold text-slate-600 mb-1.5">접수년월 검색</label>
+                    <label for="filter-date" class="block text-xs font-semibold text-slate-600 mb-1.5">접수/입소년월 검색</label>
                     <input type="month" id="filter-date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
                 </div>
                 <div>
-                    <label for="filter-name" class="block text-xs font-semibold text-slate-600 mb-1.5">입소대상자명</label>
+                    <label for="filter-name" class="block text-xs font-semibold text-slate-600 mb-1.5">대상자/입소자명</label>
                     <div class="relative">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         <input type="text" id="filter-name" placeholder="대상자 이름 입력" class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
@@ -167,17 +188,19 @@
         <!-- 대기자 목록 테이블 -->
         <main class="max-w-7xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
             <div class="px-4 py-2.5 bg-slate-50/70 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500">
-                <span>항목을 클릭하면 상세 정보를 수정할 수 있으며, 우측 <strong>인쇄 아이콘</strong>으로 개별 기록표를 바로 출력할 수 있습니다.</span>
+                <span>항목을 클릭하면 상세 정보를 수정할 수 있으며, 좌측 <strong>관리</strong> 메뉴에서 <strong>입소 전환</strong>·<strong>개별 기록표</strong>·<strong>입소 서류 양식(3종)</strong>을 바로 실행할 수 있습니다.</span>
                 <span id="selected-info" class="font-semibold text-indigo-600 hidden"></span>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm border-collapse min-w-[1520px]">
+                <table class="w-full text-left text-sm border-collapse min-w-[1640px]">
                     <thead class="bg-slate-50 text-slate-700 border-b border-slate-200">
                         <tr>
                             <th class="w-10 px-2 py-3 text-center">
                                 <input type="checkbox" id="checkbox-all" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
                             </th>
                             <th class="px-2 py-3 font-semibold whitespace-nowrap w-12 text-center">No</th>
+                            <th class="px-2 py-3 font-semibold w-44 text-center whitespace-nowrap">관리</th>
+                            <th class="px-2 py-3 font-semibold whitespace-nowrap w-24 text-center">상태/입소일</th>
                             <th class="px-2 py-3 font-semibold whitespace-nowrap w-24">접수일자</th>
                             <th class="px-2 py-3 font-semibold whitespace-nowrap w-20">접수자</th>
                             <th class="px-2 py-3 font-semibold whitespace-nowrap w-20">대상자</th>
@@ -193,7 +216,6 @@
                             <th class="px-2 py-3 font-semibold whitespace-nowrap w-44">주소</th>
                             <th class="px-2 py-3 font-semibold whitespace-nowrap w-44">병력</th>
                             <th class="px-2 py-3 font-semibold min-w-[180px]">욕구 및 특이사항</th>
-                            <th class="px-2 py-3 font-semibold w-24 text-center whitespace-nowrap">관리</th>
                         </tr>
                     </thead>
                     <tbody id="applicant-tbody" class="divide-y divide-slate-200">
@@ -215,6 +237,19 @@
             </div>
             <form id="applicant-form" class="p-6 space-y-4 overflow-y-auto">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-blue-50/60 border border-blue-200/70">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">관리 구분 (상태)</label>
+                            <select id="field-status" name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white font-semibold">
+                                <option value="waiting">입소 대기자</option>
+                                <option value="admitted">입소자</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">입소일자 (입소자 전환 시 입력)</label>
+                            <input type="date" id="field-admissionDate" name="admissionDate" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+                        </div>
+                    </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">접수일자 *</label>
                         <input required type="date" id="field-date" name="date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" />
@@ -286,19 +321,137 @@
                         <label class="block text-xs font-semibold text-slate-700 mb-1">욕구 및 특이사항</label>
                         <textarea id="field-characteristics" name="characteristics" rows="3" placeholder="주요 욕구, 일상생활 지원 필요 사항 등 상세 기재" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none resize-none"></textarea>
                     </div>
+
+                    <!-- 서류 양식 출력용 추가 인적사항 (선택 입력) -->
+                    <div class="md:col-span-2 pt-3 mt-1 border-t border-slate-200">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">서류 양식 인쇄용 추가 인적사항 (선택 입력)</span>
+                            <button type="button" id="btn-copy-address" class="text-xs px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition font-medium">
+                                보호자 주소에 대상자 주소 복사
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">입소자 주민등록번호</label>
+                                <input type="text" id="field-residentNumber" name="residentNumber" placeholder="예: 800520-1234567" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">입소자 전화번호</label>
+                                <input type="text" id="field-applicantPhone" name="applicantPhone" placeholder="예: 010-0000-0000" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">보호자(법적대리인) 생년월일</label>
+                                <input type="date" id="field-guardianBirthDate" name="guardianBirthDate" max="9999-12-31" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">보호자 주민등록번호</label>
+                                <input type="text" id="field-guardianResidentNumber" name="guardianResidentNumber" placeholder="예: 550101-1234567" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" />
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">보호자(법적대리인) 주소</label>
+                                <input type="text" id="field-guardianAddress" name="guardianAddress" placeholder="보호자 거주지 주소 입력" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" />
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="flex flex-wrap gap-2.5 pt-4 border-t border-slate-100">
-                    <button type="button" id="btn-cancel-applicant" class="flex-1 min-w-[90px] py-2.5 bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-200 transition font-medium text-sm">취소</button>
-                    <button type="button" id="btn-print-individual" class="hidden flex-1 min-w-[120px] py-2.5 bg-slate-800 text-white rounded-xl hover:bg-slate-900 transition font-medium text-sm justify-center items-center gap-1.5">
+                    <button type="button" id="btn-cancel-applicant" class="flex-1 min-w-[80px] py-2.5 bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-200 transition font-medium text-sm">취소</button>
+                    <button type="button" id="btn-print-individual" class="hidden flex-1 min-w-[110px] py-2.5 bg-slate-800 text-white rounded-xl hover:bg-slate-900 transition font-medium text-sm justify-center items-center gap-1.5">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                         개별 인쇄
                     </button>
-                    <button type="submit" id="btn-submit-applicant" class="flex-1 min-w-[120px] py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition font-semibold text-sm flex justify-center items-center gap-2">
+                    <button type="button" id="btn-open-forms-from-modal" class="hidden flex-1 min-w-[120px] py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition font-medium text-sm justify-center items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        서류 양식 인쇄
+                    </button>
+                    <button type="submit" id="btn-submit-applicant" class="flex-1 min-w-[110px] py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition font-semibold text-sm flex justify-center items-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                         <span id="btn-submit-label">저장하기</span>
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- 1-2. 입소 서류 양식(3종) 선택 및 인쇄 모달 -->
+    <div id="forms-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col">
+            <div class="flex justify-between items-center px-6 py-4 border-b border-slate-200 bg-white">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">입소 서류 양식 인쇄</h2>
+                    <p id="forms-modal-target" class="text-xs text-slate-500 mt-0.5">대상자 인적사항이 양식에 자동 입력됩니다.</p>
+                </div>
+                <button type="button" id="btn-close-forms-modal" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-5 overflow-y-auto max-h-[80vh]">
+                <!-- 인쇄할 양식 선택 -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-2">인쇄할 양식 선택 (복수 선택 시 A4 용지별 자동 분할)</label>
+                    <div class="space-y-2">
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="checkbox" id="chk-form-privacy" checked class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                            <div class="flex-1">
+                                <div class="text-sm font-semibold text-slate-800">1. 개인정보 제공 및 활용 동의서</div>
+                                <div class="text-xs text-slate-500 mt-0.5">동의자 성명, 작성일자 자동 반영 (동광복지재단 해뜨는집 박은하 원장 귀중)</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="checkbox" id="chk-form-contract" checked class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                            <div class="flex-1">
+                                <div class="text-sm font-semibold text-slate-800">2. 예비이용계약서</div>
+                                <div class="text-xs text-slate-500 mt-0.5">입소자 성명·주민번호·장애유형/등급·주소 및 보호자 인적사항 자동 반영</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="checkbox" id="chk-form-consent" checked class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                            <div class="flex-1">
+                                <div class="text-sm font-semibold text-slate-800">3. 해뜨는집 시설 이용 동의서</div>
+                                <div class="text-xs text-slate-500 mt-0.5">입소자 및 법적대리인 인적사항(성별·생년월일·연락처·주소·관계) 자동 반영</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 출력 세부 옵션 -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">양식 작성일자</label>
+                            <input type="date" id="forms-doc-date" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+                            <label class="inline-flex items-center gap-1.5 mt-1.5 text-xs text-slate-600 cursor-pointer">
+                                <input type="checkbox" id="chk-forms-blank-date" class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600" />
+                                날짜 비워두기 (수기 작성)
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">시설 이용 동의서 신청자 표기</label>
+                            <select id="forms-applicant-type" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="none">미체크 (수기 체크)</option>
+                                <option value="resident">입소자 체크</option>
+                                <option value="guardian">법적대리인 체크</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">개인정보 동의서 '동의자' 자동 기입</label>
+                        <select id="forms-privacy-signer" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option value="resident">입소자 성명 자동 기입</option>
+                            <option value="guardian">보호자 성명 자동 기입</option>
+                            <option value="blank">빈칸으로 출력 (수기 작성)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" id="btn-cancel-forms" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-200 transition font-medium text-sm">닫기</button>
+                    <button type="button" id="btn-execute-print-forms" class="flex-[2] py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition font-semibold text-sm flex items-center justify-center gap-2 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        선택한 양식 인쇄하기
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -330,6 +483,29 @@
             <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
             <div id="confirm-actions" class="flex flex-wrap justify-end gap-2">
                 <!-- 동적으로 버튼 구성 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 3-2. 입소 처리(입소자 전환) 모달 -->
+    <div id="admit-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="flex justify-between items-center px-6 py-4 border-b border-slate-200">
+                <h3 class="text-base font-bold text-slate-900">입소자 전환 처리</h3>
+                <button type="button" id="btn-close-admit-modal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p id="admit-target-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+                <div>
+                    <label for="admit-date-input" class="block text-xs font-semibold text-slate-700 mb-1.5">입소일자</label>
+                    <input type="date" id="admit-date-input" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="btn-cancel-admit" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">취소</button>
+                    <button type="button" id="btn-confirm-admit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">입소자로 변경</button>
+                </div>
             </div>
         </div>
     </div>
@@ -395,6 +571,8 @@
             const DEFAULT_APPLICANTS = [
                 {
                     id: 2,
+                    status: 'waiting',
+                    admissionDate: '',
                     date: '2023-11-02',
                     receiver: '이행정',
                     name: '김철수',
@@ -409,10 +587,17 @@
                     disabilityType: '지체장애 / 심하지 않은 장애',
                     address: '경기도 성남시 분당구',
                     medicalHistory: '고혈압(혈압약 복용 중)',
-                    characteristics: '휠체어 사용, 자립 생활 의지 강함'
+                    characteristics: '휠체어 사용, 자립 생활 의지 강함',
+                    residentNumber: '',
+                    applicantPhone: '',
+                    guardianBirthDate: '',
+                    guardianResidentNumber: '',
+                    guardianAddress: '경기도 성남시 분당구'
                 },
                 {
                     id: 1,
+                    status: 'waiting',
+                    admissionDate: '',
                     date: '2023-10-15',
                     receiver: '김복지',
                     name: '홍길동',
@@ -427,7 +612,12 @@
                     disabilityType: '지적장애 / 심한 장애',
                     address: '서울시 강남구 역삼동',
                     medicalHistory: '당뇨(당뇨약 복용 중)',
-                    characteristics: '식사 보조 필요, 야간 수면 불규칙'
+                    characteristics: '식사 보조 필요, 야간 수면 불규칙',
+                    residentNumber: '',
+                    applicantPhone: '',
+                    guardianBirthDate: '',
+                    guardianResidentNumber: '',
+                    guardianAddress: '서울시 강남구 역삼동'
                 }
             ];
             const DEFAULT_RECEIVERS = ['김복지', '이행정', '박사랑', '최희망'];
@@ -499,6 +689,7 @@ function doPost(e) {
             const state = {
                 applicants: [],
                 receivers: [...DEFAULT_RECEIVERS],
+                activeTab: 'waiting', // 'waiting' | 'admitted' | 'all'
                 selectedIds: new Set(),
                 filters: {
                     date: '',
@@ -506,6 +697,8 @@ function doPost(e) {
                     receiver: ''
                 },
                 editingId: null,
+                admittingId: null,
+                formsTargetApplicant: null,
                 isSyncing: false,
                 autoSaveTimer: null
             };
@@ -529,6 +722,14 @@ function doPost(e) {
                 btnExitSave: document.getElementById('btn-exit-save'),
                 btnGasGuide: document.getElementById('btn-gas-guide'),
 
+                tabWaiting: document.getElementById('tab-waiting'),
+                tabAdmitted: document.getElementById('tab-admitted'),
+                tabAll: document.getElementById('tab-all'),
+                countWaiting: document.getElementById('count-waiting'),
+                countAdmitted: document.getElementById('count-admitted'),
+                countAll: document.getElementById('count-all'),
+                tabHelperText: document.getElementById('tab-helper-text'),
+
                 filterDate: document.getElementById('filter-date'),
                 filterName: document.getElementById('filter-name'),
                 filterReceiver: document.getElementById('filter-receiver'),
@@ -546,10 +747,27 @@ function doPost(e) {
                 applicantForm: document.getElementById('applicant-form'),
                 btnCancelApplicant: document.getElementById('btn-cancel-applicant'),
                 btnPrintIndividual: document.getElementById('btn-print-individual'),
+                btnOpenFormsFromModal: document.getElementById('btn-open-forms-from-modal'),
+                btnCopyAddress: document.getElementById('btn-copy-address'),
                 btnSubmitLabel: document.getElementById('btn-submit-label'),
                 receiverDatalist: document.getElementById('receiver-datalist'),
 
+                formsModal: document.getElementById('forms-modal'),
+                formsModalTarget: document.getElementById('forms-modal-target'),
+                btnCloseFormsModal: document.getElementById('btn-close-forms-modal'),
+                btnCancelForms: document.getElementById('btn-cancel-forms'),
+                btnExecutePrintForms: document.getElementById('btn-execute-print-forms'),
+                chkFormPrivacy: document.getElementById('chk-form-privacy'),
+                chkFormContract: document.getElementById('chk-form-contract'),
+                chkFormConsent: document.getElementById('chk-form-consent'),
+                formsDocDate: document.getElementById('forms-doc-date'),
+                chkFormsBlankDate: document.getElementById('chk-forms-blank-date'),
+                formsApplicantType: document.getElementById('forms-applicant-type'),
+                formsPrivacySigner: document.getElementById('forms-privacy-signer'),
+
                 fields: {
+                    status: document.getElementById('field-status'),
+                    admissionDate: document.getElementById('field-admissionDate'),
                     date: document.getElementById('field-date'),
                     receiver: document.getElementById('field-receiver'),
                     name: document.getElementById('field-name'),
@@ -564,7 +782,12 @@ function doPost(e) {
                     disabilityType: document.getElementById('field-disabilityType'),
                     address: document.getElementById('field-address'),
                     medicalHistory: document.getElementById('field-medicalHistory'),
-                    characteristics: document.getElementById('field-characteristics')
+                    characteristics: document.getElementById('field-characteristics'),
+                    residentNumber: document.getElementById('field-residentNumber'),
+                    applicantPhone: document.getElementById('field-applicantPhone'),
+                    guardianBirthDate: document.getElementById('field-guardianBirthDate'),
+                    guardianResidentNumber: document.getElementById('field-guardianResidentNumber'),
+                    guardianAddress: document.getElementById('field-guardianAddress')
                 },
 
                 receiversModal: document.getElementById('receivers-modal'),
@@ -577,6 +800,13 @@ function doPost(e) {
                 confirmTitle: document.getElementById('confirm-title'),
                 confirmMessage: document.getElementById('confirm-message'),
                 confirmActions: document.getElementById('confirm-actions'),
+
+                admitModal: document.getElementById('admit-modal'),
+                admitTargetDesc: document.getElementById('admit-target-desc'),
+                admitDateInput: document.getElementById('admit-date-input'),
+                btnCloseAdmitModal: document.getElementById('btn-close-admit-modal'),
+                btnCancelAdmit: document.getElementById('btn-cancel-admit'),
+                btnConfirmAdmit: document.getElementById('btn-confirm-admit'),
 
                 guideModal: document.getElementById('guide-modal'),
                 btnCloseGuideModal: document.getElementById('btn-close-guide-modal'),
@@ -719,10 +949,14 @@ function doPost(e) {
             function getFilteredApplicants() {
                 const sorted = getSortedApplicants();
                 return sorted.filter((app) => {
-                    const matchDate = !state.filters.date || String(app.date || '').startsWith(state.filters.date);
+                    const appStatus = app.status === 'admitted' ? 'admitted' : 'waiting';
+                    const matchTab = state.activeTab === 'all' || appStatus === state.activeTab;
+                    const matchDate = !state.filters.date
+                        || String(app.date || '').startsWith(state.filters.date)
+                        || String(app.admissionDate || '').startsWith(state.filters.date);
                     const matchName = !state.filters.name || String(app.name || '').includes(state.filters.name);
                     const matchReceiver = !state.filters.receiver || String(app.receiver || '').includes(state.filters.receiver);
-                    return matchDate && matchName && matchReceiver;
+                    return matchTab && matchDate && matchName && matchReceiver;
                 });
             }
 
@@ -748,7 +982,7 @@ function doPost(e) {
                     if (!raw) return false;
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed.applicants)) {
-                        state.applicants = parsed.applicants;
+                        state.applicants = parsed.applicants.map(normalizeApplicantRow);
                         state.receivers = Array.isArray(parsed.receivers) && parsed.receivers.length > 0
                             ? parsed.receivers
                             : [...DEFAULT_RECEIVERS];
@@ -871,6 +1105,7 @@ function doPost(e) {
             // 구글 시트 응답 데이터 정규화 (객체 배열 / 2차원 배열 / 한글 키 모두 지원)
             function normalizeApplicantRow(item, idx) {
                 if (Array.isArray(item)) {
+                    const rawStatus = String(item[21] || 'waiting');
                     return {
                         id: Number(item[0]) || (Date.now() + idx),
                         date: String(item[1] || ''),
@@ -887,12 +1122,23 @@ function doPost(e) {
                         address: String(item[12] || ''),
                         characteristics: String(item[13] || ''),
                         medicalHistory: String(item[14] || ''),
-                        familyRelations: String(item[15] || '')
+                        familyRelations: String(item[15] || ''),
+                        residentNumber: String(item[16] || ''),
+                        applicantPhone: String(item[17] || ''),
+                        guardianBirthDate: String(item[18] || ''),
+                        guardianResidentNumber: String(item[19] || ''),
+                        guardianAddress: String(item[20] || ''),
+                        status: (rawStatus === 'admitted' || rawStatus === '입소' || rawStatus === '입소자') ? 'admitted' : 'waiting',
+                        admissionDate: String(item[22] || '')
                     };
                 }
                 const rawScore = item.score !== undefined ? item.score : item['점수'];
+                const rawStatus = String(item.status || item['상태'] || item['관리구분'] || 'waiting');
+                const normalizedStatus = (rawStatus === 'admitted' || rawStatus === '입소' || rawStatus === '입소자') ? 'admitted' : 'waiting';
                 return {
                     id: Number(item.id || item.ID) || (Date.now() + idx),
+                    status: normalizedStatus,
+                    admissionDate: String(item.admissionDate || item['입소일자'] || ''),
                     date: String(item.date || item['접수일자'] || ''),
                     receiver: String(item.receiver || item['접수자'] || ''),
                     name: String(item.name || item['대상자'] || item['입소대상자명'] || ''),
@@ -907,7 +1153,12 @@ function doPost(e) {
                     disabilityType: String(item.disabilityType || item['장애유형/등급'] || item['장애유형'] || ''),
                     address: String(item.address || item['주소'] || item['거주지 주소'] || ''),
                     medicalHistory: String(item.medicalHistory || item['병력'] || ''),
-                    characteristics: String(item.characteristics || item['욕구 및 특이사항'] || item['욕구 및 병력'] || item['특이사항'] || '')
+                    characteristics: String(item.characteristics || item['욕구 및 특이사항'] || item['욕구 및 병력'] || item['특이사항'] || ''),
+                    residentNumber: String(item.residentNumber || item['주민등록번호'] || ''),
+                    applicantPhone: String(item.applicantPhone || item['입소자 연락처'] || ''),
+                    guardianBirthDate: String(item.guardianBirthDate || item['보호자 생년월일'] || ''),
+                    guardianResidentNumber: String(item.guardianResidentNumber || item['보호자 주민등록번호'] || ''),
+                    guardianAddress: String(item.guardianAddress || item['보호자 주소'] || '')
                 };
             }
 
@@ -986,8 +1237,42 @@ function doPost(e) {
             }
 
             // =========================================================================
-            // 6. 화면 렌더링 로직 (테이블, 접수자 목록, 인쇄 버튼 상태)
+            // 6. 화면 렌더링 로직 (탭, 테이블, 접수자 목록, 인쇄 버튼 상태)
             // =========================================================================
+            function renderTabs() {
+                const waitingCount = state.applicants.filter((a) => a.status !== 'admitted').length;
+                const admittedCount = state.applicants.filter((a) => a.status === 'admitted').length;
+                const allCount = state.applicants.length;
+
+                el.countWaiting.textContent = String(waitingCount);
+                el.countAdmitted.textContent = String(admittedCount);
+                el.countAll.textContent = String(allCount);
+
+                const tabs = [
+                    { btn: el.tabWaiting, badge: el.countWaiting, key: 'waiting', activeClass: 'bg-blue-600 text-white shadow-sm' },
+                    { btn: el.tabAdmitted, badge: el.countAdmitted, key: 'admitted', activeClass: 'bg-emerald-600 text-white shadow-sm' },
+                    { btn: el.tabAll, badge: el.countAll, key: 'all', activeClass: 'bg-slate-800 text-white shadow-sm' }
+                ];
+
+                tabs.forEach(({ btn, badge, key, activeClass }) => {
+                    const isActive = state.activeTab === key;
+                    btn.className = `tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition ${
+                        isActive ? activeClass : 'text-slate-600 hover:bg-slate-100'
+                    }`;
+                    badge.className = `px-2 py-0.5 text-xs rounded-full ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                    }`;
+                });
+
+                if (state.activeTab === 'waiting') {
+                    el.tabHelperText.innerHTML = '입소 대기자를 좌측 <strong>관리</strong> 메뉴의 <strong>입소</strong> 버튼으로 입소자로 전환하여 관리할 수 있습니다.';
+                } else if (state.activeTab === 'admitted') {
+                    el.tabHelperText.innerHTML = '입소자로 전환된 이용자 목록입니다. 필요 시 <strong>대기</strong> 버튼으로 대기자 목록으로 되돌릴 수 있습니다.';
+                } else {
+                    el.tabHelperText.innerHTML = '입소 대기자와 입소자 전체 인원을 한눈에 조회하고 관리할 수 있습니다.';
+                }
+            }
+
             function renderReceivers() {
                 // 입력 폼 자동완성 datalist 업데이트
                 el.receiverDatalist.innerHTML = state.receivers
@@ -1038,10 +1323,13 @@ function doPost(e) {
                 el.checkboxAll.checked = allSelected;
 
                 if (filtered.length === 0) {
+                    const emptyText = state.activeTab === 'admitted'
+                        ? '등록된 입소자 데이터가 없습니다. 입소 대기자 탭에서 입소 처리를 진행해 보세요.'
+                        : '검색된 데이터가 없습니다.';
                     el.tbody.innerHTML = `
                         <tr>
-                            <td colspan="18" class="px-4 py-14 text-center text-slate-400">
-                                검색된 대기자 데이터가 없습니다.
+                            <td colspan="19" class="px-4 py-14 text-center text-slate-400">
+                                ${emptyText}
                             </td>
                         </tr>
                     `;
@@ -1051,10 +1339,17 @@ function doPost(e) {
                 el.tbody.innerHTML = filtered
                     .map((app, index) => {
                         const isSelected = state.selectedIds.has(app.id);
+                        const isAdmitted = app.status === 'admitted';
                         const age = calculateAge(app.birthDate);
                         const targetBadgeClass = app.targetType === '수급'
                             ? 'bg-blue-50 text-blue-700 border-blue-200'
                             : 'bg-slate-100 text-slate-600 border-slate-200';
+                        const statusBadgeHtml = isAdmitted
+                            ? `<span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">입소자</span>${app.admissionDate ? `<span class="text-[11px] text-emerald-700 block mt-0.5">${escapeHtml(app.admissionDate)}</span>` : ''}`
+                            : `<span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200">대기자</span>`;
+                        const statusActionBtnHtml = isAdmitted
+                            ? `<button type="button" class="btn-revert-waiting px-2 py-1 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition" data-id="${escapeHtml(app.id)}" title="입소 대기자로 되돌리기">대기</button>`
+                            : `<button type="button" class="btn-admit-row px-2 py-1 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition" data-id="${escapeHtml(app.id)}" title="입소자로 전환하기">입소</button>`;
 
                         return `
                             <tr class="applicant-row hover:bg-slate-50/90 cursor-pointer transition-colors ${isSelected ? 'bg-blue-50/70' : ''}" data-id="${escapeHtml(app.id)}">
@@ -1062,6 +1357,21 @@ function doPost(e) {
                                     <input type="checkbox" class="row-checkbox w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" data-id="${escapeHtml(app.id)}" ${isSelected ? 'checked' : ''} />
                                 </td>
                                 <td class="px-2 py-3 text-slate-500 text-center">${index + 1}</td>
+                                <td class="px-2 py-3 text-center whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-center gap-1">
+                                        ${statusActionBtnHtml}
+                                        <button type="button" class="btn-print-row p-1.5 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition" data-id="${escapeHtml(app.id)}" title="개별 기록표 인쇄">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                                        </button>
+                                        <button type="button" class="btn-forms-row p-1.5 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-lg transition" data-id="${escapeHtml(app.id)}" title="입소 서류 양식(동의서·계약서) 인쇄">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                        </button>
+                                        <button type="button" class="btn-delete-row p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition" data-id="${escapeHtml(app.id)}" title="삭제">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                                <td class="px-2 py-3 whitespace-nowrap text-center">${statusBadgeHtml}</td>
                                 <td class="px-2 py-3 whitespace-nowrap text-slate-700">${escapeHtml(app.date || '-')}</td>
                                 <td class="px-2 py-3 whitespace-nowrap text-slate-700">${escapeHtml(app.receiver || '-')}</td>
                                 <td class="px-2 py-3 whitespace-nowrap font-semibold text-slate-900">${escapeHtml(app.name || '-')}</td>
@@ -1082,16 +1392,6 @@ function doPost(e) {
                                 <td class="px-2 py-3 truncate max-w-[180px] text-slate-700" title="${escapeHtml(app.address || '')}">${escapeHtml(app.address || '-')}</td>
                                 <td class="px-2 py-3 truncate max-w-[180px] text-slate-700" title="${escapeHtml(app.medicalHistory || '')}">${escapeHtml(app.medicalHistory || '-')}</td>
                                 <td class="px-2 py-3 truncate max-w-[220px] text-slate-600" title="${escapeHtml(app.characteristics || '')}">${escapeHtml(app.characteristics || '-')}</td>
-                                <td class="px-2 py-3 text-center whitespace-nowrap">
-                                    <div class="inline-flex items-center justify-center gap-1">
-                                        <button type="button" class="btn-print-row p-1.5 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition" data-id="${escapeHtml(app.id)}" title="개별 기록표 인쇄">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                                        </button>
-                                        <button type="button" class="btn-delete-row p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition" data-id="${escapeHtml(app.id)}" title="삭제">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                                        </button>
-                                    </div>
-                                </td>
                             </tr>
                         `;
                     })
@@ -1099,18 +1399,23 @@ function doPost(e) {
             }
 
             function renderAll() {
+                renderTabs();
                 renderReceivers();
                 renderTable();
                 updatePrintButton();
             }
 
             // =========================================================================
-            // 7. 대기자 등록 / 수정 / 삭제 모달 처리
+            // 7. 대기자/입소자 등록 / 수정 / 전환 / 삭제 모달 처리
             // =========================================================================
             function collectFormRecord() {
                 const scoreRaw = el.fields.score.value.trim();
+                const statusVal = el.fields.status.value === 'admitted' ? 'admitted' : 'waiting';
+                const admissionDateVal = el.fields.admissionDate.value.trim();
                 return {
                     id: state.editingId !== null ? state.editingId : Date.now(),
+                    status: statusVal,
+                    admissionDate: statusVal === 'admitted' ? (admissionDateVal || getTodayIsoDate()) : admissionDateVal,
                     date: el.fields.date.value.trim(),
                     receiver: el.fields.receiver.value.trim(),
                     name: el.fields.name.value.trim(),
@@ -1125,17 +1430,27 @@ function doPost(e) {
                     disabilityType: el.fields.disabilityType.value.trim(),
                     address: el.fields.address.value.trim(),
                     medicalHistory: el.fields.medicalHistory.value.trim(),
-                    characteristics: el.fields.characteristics.value.trim()
+                    characteristics: el.fields.characteristics.value.trim(),
+                    residentNumber: el.fields.residentNumber.value.trim(),
+                    applicantPhone: el.fields.applicantPhone.value.trim(),
+                    guardianBirthDate: el.fields.guardianBirthDate.value,
+                    guardianResidentNumber: el.fields.guardianResidentNumber.value.trim(),
+                    guardianAddress: el.fields.guardianAddress.value.trim()
                 };
             }
 
             function openApplicantModal(applicant) {
                 if (applicant) {
+                    const isAdmitted = applicant.status === 'admitted';
                     state.editingId = applicant.id;
-                    el.modalTitle.textContent = '대기자 정보 수정';
+                    el.modalTitle.textContent = isAdmitted ? '입소자 정보 수정' : '입소 대기자 정보 수정';
                     el.btnSubmitLabel.textContent = '수정사항 저장';
                     el.btnPrintIndividual.classList.remove('hidden');
                     el.btnPrintIndividual.classList.add('inline-flex');
+                    el.btnOpenFormsFromModal.classList.remove('hidden');
+                    el.btnOpenFormsFromModal.classList.add('inline-flex');
+                    el.fields.status.value = isAdmitted ? 'admitted' : 'waiting';
+                    el.fields.admissionDate.value = applicant.admissionDate || '';
                     el.fields.date.value = applicant.date || '';
                     el.fields.receiver.value = applicant.receiver || '';
                     el.fields.name.value = applicant.name || '';
@@ -1151,13 +1466,23 @@ function doPost(e) {
                     el.fields.address.value = applicant.address || '';
                     el.fields.medicalHistory.value = applicant.medicalHistory || '';
                     el.fields.characteristics.value = applicant.characteristics || '';
+                    el.fields.residentNumber.value = applicant.residentNumber || '';
+                    el.fields.applicantPhone.value = applicant.applicantPhone || '';
+                    el.fields.guardianBirthDate.value = applicant.guardianBirthDate || '';
+                    el.fields.guardianResidentNumber.value = applicant.guardianResidentNumber || '';
+                    el.fields.guardianAddress.value = applicant.guardianAddress || '';
                 } else {
+                    const defaultAdmitted = state.activeTab === 'admitted';
                     state.editingId = null;
-                    el.modalTitle.textContent = '신규 대기자 등록';
+                    el.modalTitle.textContent = defaultAdmitted ? '신규 입소자 등록' : '신규 입소 대기자 등록';
                     el.btnSubmitLabel.textContent = '저장하기';
                     el.btnPrintIndividual.classList.add('hidden');
                     el.btnPrintIndividual.classList.remove('inline-flex');
+                    el.btnOpenFormsFromModal.classList.add('hidden');
+                    el.btnOpenFormsFromModal.classList.remove('inline-flex');
                     el.applicantForm.reset();
+                    el.fields.status.value = defaultAdmitted ? 'admitted' : 'waiting';
+                    el.fields.admissionDate.value = defaultAdmitted ? getTodayIsoDate() : '';
                     el.fields.date.value = getTodayIsoDate();
                     el.fields.gender.value = '남';
                     el.fields.targetType.value = '비수급';
@@ -1194,17 +1519,18 @@ function doPost(e) {
                     state.applicants.unshift(record);
                     closeApplicantModal();
                     renderAll();
-                    persistAndAutoSync('신규 대기자 등록');
+                    persistAndAutoSync(record.status === 'admitted' ? '신규 입소자 등록' : '신규 대기자 등록');
                 }
             }
 
             function requestDeleteApplicant(id) {
                 const target = state.applicants.find((app) => String(app.id) === String(id));
                 if (!target) return;
+                const roleLabel = target.status === 'admitted' ? '입소자' : '입소 대기자';
 
                 showConfirmDialog({
-                    title: '대기자 삭제 확인',
-                    message: `<strong>${escapeHtml(target.name)}</strong> 대기자 정보를 정말 삭제하시겠습니까?<br />삭제 시 구글 시트(<strong>${TARGET_SHEET_NAME}</strong>)에도 즉시 반영됩니다.`,
+                    title: `${roleLabel} 삭제 확인`,
+                    message: `<strong>${escapeHtml(target.name)}</strong> ${roleLabel} 정보를 정말 삭제하시겠습니까?<br />삭제 시 구글 시트(<strong>${TARGET_SHEET_NAME}</strong>)에도 즉시 반영됩니다.`,
                     buttons: [
                         { label: '취소' },
                         {
@@ -1221,8 +1547,72 @@ function doPost(e) {
                 });
             }
 
+            // 입소 대기자 -> 입소자 전환 모달 열기/닫기/실행
+            function openAdmitModal(id) {
+                const target = state.applicants.find((app) => String(app.id) === String(id));
+                if (!target) return;
+                state.admittingId = target.id;
+                el.admitTargetDesc.innerHTML = `<strong>${escapeHtml(target.name)}</strong> 님을 <strong>입소자</strong>로 변경하시겠습니까?<br />입소일자를 확인한 뒤 변경 버튼을 눌러 주세요.`;
+                el.admitDateInput.value = target.admissionDate || getTodayIsoDate();
+                el.admitModal.classList.remove('hidden');
+                el.admitModal.classList.add('flex');
+            }
+
+            function closeAdmitModal() {
+                el.admitModal.classList.add('hidden');
+                el.admitModal.classList.remove('flex');
+                state.admittingId = null;
+            }
+
+            function confirmAdmitApplicant() {
+                if (state.admittingId === null) return;
+                const target = state.applicants.find((app) => String(app.id) === String(state.admittingId));
+                if (!target) {
+                    closeAdmitModal();
+                    return;
+                }
+                const chosenDate = el.admitDateInput.value || getTodayIsoDate();
+                state.applicants = state.applicants.map((app) =>
+                    String(app.id) === String(state.admittingId)
+                        ? { ...app, status: 'admitted', admissionDate: chosenDate }
+                        : app
+                );
+                state.selectedIds.delete(target.id);
+                closeAdmitModal();
+                renderAll();
+                persistAndAutoSync(`${target.name} 입소자 전환`);
+            }
+
+            // 입소자 -> 입소 대기자 되돌리기
+            function requestRevertToWaiting(id) {
+                const target = state.applicants.find((app) => String(app.id) === String(id));
+                if (!target) return;
+
+                showConfirmDialog({
+                    title: '입소 대기자 전환 확인',
+                    message: `<strong>${escapeHtml(target.name)}</strong> 님을 다시 <strong>입소 대기자</strong> 목록으로 변경하시겠습니까?`,
+                    buttons: [
+                        { label: '취소' },
+                        {
+                            label: '대기자로 변경',
+                            className: 'px-4 py-2 rounded-xl text-sm font-semibold bg-amber-600 text-white hover:bg-amber-700 transition',
+                            onClick: () => {
+                                state.applicants = state.applicants.map((app) =>
+                                    String(app.id) === String(target.id)
+                                        ? { ...app, status: 'waiting' }
+                                        : app
+                                );
+                                state.selectedIds.delete(target.id);
+                                renderAll();
+                                persistAndAutoSync(`${target.name} 대기자 전환`);
+                            }
+                        }
+                    ]
+                });
+            }
+
             // =========================================================================
-            // 8. 인쇄 기능 (전체/선택 명단 가로 인쇄 + 대기자 개별 기록표 세로 인쇄)
+            // 8. 인쇄 기능 (전체/선택 명단 가로 인쇄 + 대기자/입소자 개별 기록표 세로 인쇄)
             // =========================================================================
             function printIndividualApplicant(app) {
                 if (!app) {
@@ -1243,7 +1633,12 @@ function doPost(e) {
                 const scoreDisplay = app.score !== '' && app.score !== undefined && app.score !== null
                     ? `${escapeHtml(app.score)}점`
                     : '-';
-                const docTitle = `입소대기자_개별기록표_${app.name || '미기재'}`;
+                const isAdmitted = app.status === 'admitted';
+                const headingTitle = isAdmitted ? '입소자 개별 기록표' : '입소 대기자 개별 기록표';
+                const docTitle = `${isAdmitted ? '입소자' : '입소대기자'}_개별기록표_${app.name || '미기재'}`;
+                const admissionMetaHtml = isAdmitted
+                    ? ` &nbsp;|&nbsp; <strong>입소일자:</strong> ${escapeHtml(app.admissionDate || '-')}`
+                    : '';
 
                 const individualHtml = `
                     <!DOCTYPE html>
@@ -1406,7 +1801,7 @@ function doPost(e) {
                             <div class="top-row">
                                 <div class="org-block">
                                     <div class="org-name">동광복지재단 해뜨는집</div>
-                                    <h1 class="doc-title">입소 대기자 개별 기록표</h1>
+                                    <h1 class="doc-title">${headingTitle}</h1>
                                 </div>
                                 <table class="approval-table">
                                     <tr>
@@ -1424,7 +1819,7 @@ function doPost(e) {
                             </div>
 
                             <div class="meta-bar">
-                                <div><strong>접수일자:</strong> ${escapeHtml(app.date || '-')} &nbsp;|&nbsp; <strong>접수자:</strong> ${escapeHtml(app.receiver || '-')}</div>
+                                <div><strong>접수일자:</strong> ${escapeHtml(app.date || '-')} &nbsp;|&nbsp; <strong>접수자:</strong> ${escapeHtml(app.receiver || '-')}${admissionMetaHtml}</div>
                                 <div><strong>출력일:</strong> ${new Date().toLocaleDateString('ko-KR')}</div>
                             </div>
 
@@ -1495,6 +1890,929 @@ function doPost(e) {
                 }, 300);
             }
 
+            // =========================================================================
+            // 8-2. 입소 서류 양식(3종: 개인정보 동의서, 예비이용계약서, 시설 이용 동의서) 인쇄
+            // =========================================================================
+            function openFormsModal(applicant) {
+                if (!applicant) {
+                    showToast('서류를 출력할 대기자 정보를 찾을 수 없습니다.', 'warning');
+                    return;
+                }
+                state.formsTargetApplicant = applicant;
+                const birthInfo = applicant.birthDate ? ` (${applicant.birthDate})` : '';
+                el.formsModalTarget.textContent = `대상자: ${applicant.name || '미기재'}${birthInfo} · 보호자: ${applicant.guardian || '미기재'}`;
+                el.formsDocDate.value = getTodayIsoDate();
+                el.chkFormsBlankDate.checked = false;
+                el.formsDocDate.disabled = false;
+                el.chkFormPrivacy.checked = true;
+                el.chkFormContract.checked = true;
+                el.chkFormConsent.checked = true;
+                el.formsApplicantType.value = 'none';
+                el.formsPrivacySigner.value = 'resident';
+
+                el.formsModal.classList.remove('hidden');
+                el.formsModal.classList.add('flex');
+            }
+
+            function closeFormsModal() {
+                el.formsModal.classList.add('hidden');
+                el.formsModal.classList.remove('flex');
+                state.formsTargetApplicant = null;
+            }
+
+            function formatKoreanBirth(isoDate) {
+                if (!isoDate) return '';
+                const parts = String(isoDate).split('-');
+                if (parts.length !== 3) return isoDate;
+                return `${parts[0]}.${parts[1]}.${parts[2]}`;
+            }
+
+            function buildDateLineParts(isoDate, isBlank) {
+                if (isBlank || !isoDate) {
+                    return {
+                        privacyDate: '20&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일',
+                        plainDate: '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일'
+                    };
+                }
+                const parts = String(isoDate).split('-');
+                if (parts.length !== 3) {
+                    return {
+                        privacyDate: escapeHtml(isoDate),
+                        plainDate: escapeHtml(isoDate)
+                    };
+                }
+                const year = escapeHtml(parts[0]);
+                const month = escapeHtml(String(Number(parts[1])));
+                const day = escapeHtml(String(Number(parts[2])));
+                const line = `${year}년 &nbsp;${month}월 &nbsp;${day}일`;
+                return {
+                    privacyDate: line,
+                    plainDate: line
+                };
+            }
+
+            function printSelectedForms() {
+                const app = state.formsTargetApplicant;
+                if (!app) return;
+
+                const includePrivacy = el.chkFormPrivacy.checked;
+                const includeContract = el.chkFormContract.checked;
+                const includeConsent = el.chkFormConsent.checked;
+
+                if (!includePrivacy && !includeContract && !includeConsent) {
+                    showToast('인쇄할 양식을 1개 이상 선택해 주세요.', 'warning');
+                    return;
+                }
+
+                const printWindow = window.open('', '_blank', 'width=920,height=980');
+                if (!printWindow) {
+                    showToast('브라우저에서 팝업이 차단되었습니다. 팝업 차단을 해제해 주세요.', 'error');
+                    return;
+                }
+
+                const dateParts = buildDateLineParts(el.formsDocDate.value, el.chkFormsBlankDate.checked);
+                const applicantType = el.formsApplicantType.value;
+                const privacySignerMode = el.formsPrivacySigner.value;
+
+                // 동의자 성명 결정
+                let privacySignerName = '';
+                if (privacySignerMode === 'resident') privacySignerName = app.name || '';
+                else if (privacySignerMode === 'guardian') privacySignerName = app.guardian || '';
+
+                const residentRrn = app.residentNumber || '';
+                const guardianRrn = app.guardianResidentNumber || '';
+                const guardianAddr = app.guardianAddress || '';
+                const applicantPhone = app.applicantPhone || '';
+                const guardianBirth = formatKoreanBirth(app.guardianBirthDate);
+                const applicantBirth = formatKoreanBirth(app.birthDate);
+
+                // 시설 이용 동의서 성별 표기 ((남, 여) 중 해당 성별 원형 강조)
+                const genderDisplay = app.gender === '남'
+                    ? '(<span class="gender-circle">남</span>, 여)'
+                    : (app.gender === '여' ? '(남, <span class="gender-circle">여</span>)' : '(남, 여)');
+
+                const chkResidentBox = applicantType === 'resident' ? '☑' : '☐';
+                const chkGuardianBox = applicantType === 'guardian' ? '☑' : '☐';
+
+                const pages = [];
+
+                // [양식 1] 개인정보 제공 및 활용 동의서
+                if (includePrivacy) {
+                    pages.push(`
+                        <section class="form-page privacy-page">
+                            <div class="doc-frame privacy-frame">
+                                <div class="doc-header">
+                                    <div class="doc-org-tag">사회복지법인 동광복지재단 해뜨는집</div>
+                                    <h1 class="privacy-title">개인정보 제공 및 활용 동의서</h1>
+                                </div>
+
+                                <div class="privacy-body">
+                                    <ol class="privacy-list">
+                                        <li><span class="num-badge">1</span><span class="clause-text">본인은 개인정보보호법에 따라 예비이용계약 체결 중 시설 이용에 필요한 본인의 개인정보(성명, 주소, 전화번호, 이메일, 학력, 과거 및 현재 병력, 장애 유형 및 등급, 가족력, 보호자와 관련된 개인정보)를 시설에서 이용자 관리 목적으로 수집, 이용하는 것에 동의한다.</span></li>
+                                        <li><span class="num-badge">2</span><span class="clause-text">본인은 개인정보보호법에 따라 예비이용계약 체결 중 본인의 고유식별정보(주민등록번호, 운전면허번호, 여권번호 등)를 시설에서 이용자 관리 목적으로 수집, 이용하는 것에 동의한다.</span></li>
+                                        <li><span class="num-badge">3</span><span class="clause-text">본인은 개인정보보호법에 따라 예비이용계약 체결 중 본인의 민감정보(유전정보, 범죄경력자료, 장애여부, 보훈대상 여부 등)를 시설에서 이용자 관리 목적으로 수집, 이용하는 것에 동의한다.</span></li>
+                                        <li><span class="num-badge">4</span><span class="clause-text">모든 개인정보는 이용자가 퇴소하고 3년이 되는 날 폐기함을 원칙으로 한다.</span></li>
+                                        <li><span class="num-badge">5</span><span class="clause-text">본인은 시설에서 응급상황 및 기타 치료를 목적으로 하여 본인의 개인정보와 고유식별정보를 병원, 국가기관 등 제3자에게 제공하는 것에 동의한다.</span></li>
+                                    </ol>
+                                </div>
+
+                                <div class="privacy-footer">
+                                    <div class="privacy-confirm-note">위 내용을 충분히 숙지하였으며 개인정보 수집·이용 및 제3자 제공에 동의합니다.</div>
+                                    <div class="privacy-date">${dateParts.privacyDate}</div>
+                                    <div class="privacy-signer-row">
+                                        <span class="privacy-signer-label">동의자 :</span>
+                                        <span class="privacy-signer-name">${escapeHtml(privacySignerName)}</span>
+                                        <span class="seal-inline">(서명/인)</span>
+                                    </div>
+                                    <div class="privacy-recipient">동광복지재단 해뜨는집 박은하 원장 귀중</div>
+                                </div>
+                            </div>
+                        </section>
+                    `);
+                }
+
+                // [양식 2] 예비이용계약서
+                if (includeContract) {
+                    pages.push(`
+                        <section class="form-page contract-page">
+                            <div class="doc-frame contract-frame">
+                                <div class="doc-header contract-header">
+                                    <div class="doc-org-tag">사회복지법인 동광복지재단 해뜨는집</div>
+                                    <h1 class="contract-title">예 비 이 용 계 약 서</h1>
+                                </div>
+
+                                <table class="contract-info-table">
+                                    <colgroup>
+                                        <col style="width: 18%;" />
+                                        <col style="width: 30%;" />
+                                        <col style="width: 20%;" />
+                                        <col style="width: 32%;" />
+                                    </colgroup>
+                                    <tr>
+                                        <th>입소자 성명</th>
+                                        <td class="bold center">${escapeHtml(app.name || '')}</td>
+                                        <th>주민등록번호</th>
+                                        <td class="center">${escapeHtml(residentRrn)}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>장애유형 및 등급</th>
+                                        <td colspan="3">${escapeHtml(app.disabilityType || '')}</td>
+                                    </tr>
+                                </table>
+
+                                <p class="contract-intro">
+                                    위 사람은 본 법인의 해뜨는집(이하 '본 시설'이라 한다)에 예비이용서비스를 이용하면서 사회복지법인 동광복지재단 해뜨는집을 '갑', 입소자 및 보호자를 '을'이라 하여 다음과 같이 예비이용서비스에 관련된 계약을 체결한다.
+                                </p>
+
+                                <div class="contract-divider">
+                                    <span>- 다 &nbsp;&nbsp;&nbsp; 음 -</span>
+                                </div>
+
+                                <ol class="contract-list">
+                                    <li><span class="clause-num">1.</span><span class="clause-text">'갑'은 '을'이 희망할 경우 예비이용 서비스를 지원한다.</span></li>
+                                    <li><span class="clause-num">2.</span><span class="clause-text">예비이용 서비스는 최대 1주일까지 가능하다.</span></li>
+                                    <li><span class="clause-num">3.</span><span class="clause-text">예비이용 기간 동안 '을'이 본인 또는 다른 사람의 신체에 위해를 가하거나 가할 우려가 있는 경우 '갑'은 즉시 제한조치를 취해야 하며 동일 사항 발생 시 예비방문 서비스를 즉시 중단하며, 이에 대해 '을'은 '갑'에게 책임을 추궁하거나 법적 조치 등의 이의를 제기하지 않는다.</span></li>
+                                    <li><span class="clause-num">4.</span><span class="clause-text">예비이용 서비스 기간 동안 '갑'은 '을'에 대한 이용생활기록을 작성할 수 있다.</span></li>
+                                    <li><span class="clause-num">5.</span><span class="clause-text">'을'에 대한 이용생활기록을 토대로 입소판별에 대해 평가할 수 있다.</span></li>
+                                    <li><span class="clause-num">6.</span><span class="clause-text">보호자가 제공한 '을'에 대한 정보가 사실이 아닐 경우 퇴거가 가능하다.</span></li>
+                                    <li><span class="clause-num">7.</span><span class="clause-text">본 계약을 증명하기 위하여 계약서 2부를 작성하여 '갑'과 '을'이 날인 하고 각 1부씩 보관한다.</span></li>
+                                </ol>
+
+                                <div class="contract-date">${dateParts.plainDate}</div>
+
+                                <div class="contract-parties">
+                                    <div class="party-card">
+                                        <div class="party-row">
+                                            <span class="party-role">(갑)</span>
+                                            <span class="party-label">성명 :</span>
+                                            <span class="party-inline-group">
+                                                <span class="party-val-org">사회복지법인 동광복지재단 해뜨는집 원장 박은하</span>
+                                                <span class="seal-attached">(서명/인)</span>
+                                            </span>
+                                        </div>
+                                        <div class="party-row">
+                                            <span class="party-role"></span>
+                                            <span class="party-label">주소 :</span>
+                                            <span class="party-val-addr">강원도 홍천군 내촌면 용포길 94-5</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="party-card">
+                                        <div class="party-row">
+                                            <span class="party-role">(을)</span>
+                                            <span class="party-subrole">입소자</span>
+                                            <span class="party-item">
+                                                ① 성명 :
+                                                <span class="name-with-seal">
+                                                    <span class="fill-line-name">${escapeHtml(app.name || '')}</span>
+                                                    <span class="seal-attached">(서명/인)</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <div class="party-row">
+                                            <span class="party-role"></span>
+                                            <span class="party-subrole"></span>
+                                            <span class="party-item">② 주민등록번호 : <span class="fill-line-md">${escapeHtml(residentRrn)}</span></span>
+                                        </div>
+                                        <div class="party-row">
+                                            <span class="party-role"></span>
+                                            <span class="party-subrole"></span>
+                                            <span class="party-item">③ 주소 : <span class="fill-line-lg">${escapeHtml(app.address || '')}</span></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="party-card">
+                                        <div class="party-row">
+                                            <span class="party-role"></span>
+                                            <span class="party-subrole">보호자</span>
+                                            <span class="party-item">
+                                                ① 성명 :
+                                                <span class="name-with-seal">
+                                                    <span class="fill-line-name">${escapeHtml(app.guardian || '')}</span>
+                                                    <span class="seal-attached">(서명/인)</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <div class="party-row">
+                                            <span class="party-role"></span>
+                                            <span class="party-subrole"></span>
+                                            <span class="party-item">② 주민등록번호 : <span class="fill-line-md">${escapeHtml(guardianRrn)}</span></span>
+                                        </div>
+                                        <div class="party-row">
+                                            <span class="party-role"></span>
+                                            <span class="party-subrole"></span>
+                                            <span class="party-item">③ 주소 : <span class="fill-line-lg">${escapeHtml(guardianAddr)}</span></span>
+                                        </div>
+                                        <div class="party-row">
+                                            <span class="party-role"></span>
+                                            <span class="party-subrole"></span>
+                                            <span class="party-item">④ 입소자와의 관계 : <span class="fill-line-sm">${escapeHtml(app.relationship || '')}</span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    `);
+                }
+
+                // [양식 3] 해뜨는집 시설 이용 동의서
+                if (includeConsent) {
+                    pages.push(`
+                        <section class="form-page consent-page">
+                            <div class="doc-frame consent-frame">
+                                <div class="doc-header consent-header">
+                                    <div class="doc-org-tag">사회복지법인 동광복지재단</div>
+                                    <h1 class="consent-title">해뜨는집 시설 이용 동의서</h1>
+                                </div>
+
+                                <table class="consent-table">
+                                    <colgroup>
+                                        <col style="width: 14%;" />
+                                        <col style="width: 15%;" />
+                                        <col style="width: 23%;" />
+                                        <col style="width: 14%;" />
+                                        <col style="width: 34%;" />
+                                    </colgroup>
+                                    <tr>
+                                        <th colspan="2">시 설 명</th>
+                                        <td class="center bold">해뜨는집</td>
+                                        <th>시설주소</th>
+                                        <td>강원특별자치도 홍천군 내촌면 용포길 94-5 (우 25163)</td>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="2">신 청 자</th>
+                                        <td colspan="3" class="applicant-check-cell">
+                                            <span class="chk-item"><span class="chk-box">${chkResidentBox}</span> 입소자</span>
+                                            <span class="chk-item"><span class="chk-box">${chkGuardianBox}</span> 법적대리인</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th rowspan="3" class="group-th">입 소 자</th>
+                                        <th>성 명</th>
+                                        <td class="center bold">${escapeHtml(app.name || '')}</td>
+                                        <th>생년월일</th>
+                                        <td class="center">${escapeHtml(applicantBirth)} &nbsp; ${genderDisplay}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>전화번호</th>
+                                        <td colspan="3">${escapeHtml(applicantPhone)}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>주 소</th>
+                                        <td colspan="3">${escapeHtml(app.address || '')}</td>
+                                    </tr>
+                                    <tr>
+                                        <th rowspan="4" class="group-th">법 적<br/>대리인</th>
+                                        <th>성 명</th>
+                                        <td class="center bold">${escapeHtml(app.guardian || '')}</td>
+                                        <th>생년월일</th>
+                                        <td class="center">${escapeHtml(guardianBirth)}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>전화번호</th>
+                                        <td colspan="3">${escapeHtml(app.contact || '')}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>주 소</th>
+                                        <td colspan="3">${escapeHtml(guardianAddr)}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>입소자와의 관계</th>
+                                        <td colspan="3">${escapeHtml(app.relationship || '')}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="5" class="consent-sign-box">
+                                            <div class="consent-statement">상기인은 위의 시설 이용에 동의합니다.</div>
+                                            <div class="consent-date">${dateParts.plainDate}</div>
+                                            <div class="consent-sign-rows">
+                                                <div class="consent-sign-row">
+                                                    <span class="sign-role"><span class="chk-box">${chkResidentBox}</span> 입소자</span>
+                                                    <span class="sign-name-label">성명 :</span>
+                                                    <span class="sign-name-val">${escapeHtml(app.name || '')}</span>
+                                                    <span class="sign-seal">(서명/인)</span>
+                                                </div>
+                                                <div class="consent-sign-row">
+                                                    <span class="sign-role"><span class="chk-box">${chkGuardianBox}</span> 법적대리인</span>
+                                                    <span class="sign-name-label">성명 :</span>
+                                                    <span class="sign-name-val">${escapeHtml(app.guardian || '')}</span>
+                                                    <span class="sign-seal">(서명/인)</span>
+                                                </div>
+                                            </div>
+                                            <div class="consent-recipient">해뜨는집 원장 귀하</div>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <div class="consent-notes">
+                                    <p>※ 법적대리인 : 장애인복지법 시행령 제36조의 12 의거 1~3호에 해당하는 자</p>
+                                    <p>※ 장애인복지법 제60조의2(장애인거주시설 이용 절차)에 의거 이용 신청은 장애인 본인 또는 그 친족, 그 밖의 관계인이 읍·면·동에 할 수 있으며, 서비스 지원 종합조사를 통해 이용 적격 여부를 결정할 수 있습니다.</p>
+                                </div>
+                            </div>
+                        </section>
+                    `);
+                }
+
+                const docTitle = `입소서류양식_${app.name || '대기자'}`;
+                const fullHtml = `
+                    <!DOCTYPE html>
+                    <html lang="ko">
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>${escapeHtml(docTitle)}</title>
+                        <style>
+                            @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap');
+
+                            * { box-sizing: border-box; }
+                            body {
+                                font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+                                margin: 0;
+                                padding: 0;
+                                color: #111827;
+                                background: #cbd5e1;
+                                -webkit-font-smoothing: antialiased;
+                            }
+                            .form-page {
+                                width: 210mm;
+                                min-height: 297mm;
+                                margin: 14px auto;
+                                padding: 14mm 15mm;
+                                background: #ffffff;
+                                box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+                                display: flex;
+                                flex-direction: column;
+                                page-break-after: always;
+                                break-after: page;
+                            }
+                            .form-page:last-child {
+                                page-break-after: auto;
+                                break-after: auto;
+                            }
+
+                            /* 공통 공식 서식 외곽 프레임 */
+                            .doc-frame {
+                                flex: 1;
+                                border: 1.5px solid #1e293b;
+                                outline: 0.6px solid #94a3b8;
+                                outline-offset: -4px;
+                                padding: 14mm 13mm 12mm 13mm;
+                                display: flex;
+                                flex-direction: column;
+                            }
+                            .doc-header {
+                                text-align: center;
+                                margin-bottom: 20px;
+                                padding-bottom: 14px;
+                                border-bottom: 2px solid #0f172a;
+                                position: relative;
+                            }
+                            .doc-header::after {
+                                content: '';
+                                position: absolute;
+                                left: 0;
+                                right: 0;
+                                bottom: -4px;
+                                border-bottom: 1px solid #64748b;
+                            }
+                            .doc-org-tag {
+                                font-size: 11px;
+                                font-weight: 600;
+                                letter-spacing: 2px;
+                                color: #475569;
+                                margin-bottom: 6px;
+                            }
+                            .center { text-align: center; }
+                            .bold { font-weight: 700; }
+
+                            /* ===== 1. 개인정보 제공 및 활용 동의서 ===== */
+                            .privacy-frame {
+                                padding: 16mm 14mm 15mm 14mm;
+                                justify-content: space-between;
+                            }
+                            .privacy-title {
+                                font-family: 'Noto Serif KR', 'Batang', 'Malgun Gothic', serif;
+                                font-size: 25px;
+                                font-weight: 700;
+                                letter-spacing: 3px;
+                                margin: 0;
+                                color: #0f172a;
+                            }
+                            .privacy-body {
+                                flex: 1;
+                                padding-top: 12px;
+                            }
+                            .privacy-list {
+                                list-style: none;
+                                margin: 0;
+                                padding: 0;
+                                font-size: 14px;
+                                line-height: 1.95;
+                                word-break: keep-all;
+                            }
+                            .privacy-list li {
+                                display: flex;
+                                align-items: flex-start;
+                                gap: 11px;
+                                margin-bottom: 16px;
+                                padding: 10px 12px;
+                                background: #f8fafc;
+                                border-left: 3px solid #334155;
+                                border-radius: 0 4px 4px 0;
+                                text-align: justify;
+                            }
+                            .num-badge {
+                                display: inline-flex;
+                                align-items: center;
+                                justify-content: center;
+                                width: 22px;
+                                height: 22px;
+                                margin-top: 3px;
+                                border-radius: 50%;
+                                background: #1e293b;
+                                color: #ffffff;
+                                font-size: 12px;
+                                font-weight: 700;
+                                flex-shrink: 0;
+                            }
+                            .clause-text {
+                                flex: 1;
+                            }
+                            .privacy-footer {
+                                margin-top: 24px;
+                                padding-top: 20px;
+                                border-top: 1px dashed #94a3b8;
+                            }
+                            .privacy-confirm-note {
+                                text-align: center;
+                                font-size: 13.5px;
+                                font-weight: 600;
+                                color: #1e293b;
+                                margin-bottom: 20px;
+                            }
+                            .privacy-date {
+                                text-align: center;
+                                font-size: 15.5px;
+                                font-weight: 500;
+                                letter-spacing: 1.5px;
+                                margin-bottom: 26px;
+                            }
+                            .privacy-signer-row {
+                                display: flex;
+                                justify-content: flex-end;
+                                align-items: baseline;
+                                gap: 8px;
+                                font-size: 15.5px;
+                                font-weight: 600;
+                                margin-bottom: 34px;
+                                padding-right: 12px;
+                            }
+                            .privacy-signer-label {
+                                color: #334155;
+                            }
+                            .privacy-signer-name {
+                                display: inline-block;
+                                min-width: 115px;
+                                text-align: center;
+                                font-weight: 700;
+                                border-bottom: 1.2px solid #1e293b;
+                                padding: 0 8px 2px 8px;
+                            }
+                            .seal-inline {
+                                font-size: 14px;
+                                font-weight: 600;
+                                color: #334155;
+                                white-space: nowrap;
+                            }
+                            .privacy-recipient {
+                                font-family: 'Noto Serif KR', 'Batang', 'Malgun Gothic', serif;
+                                text-align: center;
+                                font-size: 19.5px;
+                                font-weight: 700;
+                                letter-spacing: 2.5px;
+                                color: #0f172a;
+                            }
+
+                            /* ===== 2. 예비이용계약서 ===== */
+                            .contract-frame {
+                                padding: 11mm 12mm 10mm 12mm;
+                            }
+                            .contract-header {
+                                margin-bottom: 14px;
+                                padding-bottom: 10px;
+                            }
+                            .contract-title {
+                                font-family: 'Noto Serif KR', 'Batang', 'Malgun Gothic', serif;
+                                font-size: 24px;
+                                font-weight: 700;
+                                letter-spacing: 6px;
+                                margin: 0;
+                                color: #0f172a;
+                            }
+                            .contract-info-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                font-size: 12.8px;
+                                margin-bottom: 13px;
+                                border: 1.4px solid #1e293b;
+                            }
+                            .contract-info-table th,
+                            .contract-info-table td {
+                                border: 1px solid #64748b;
+                                padding: 7px 10px;
+                                vertical-align: middle;
+                            }
+                            .contract-info-table th {
+                                background: #f1f5f9;
+                                text-align: center;
+                                font-weight: 700;
+                                color: #1e293b;
+                            }
+                            .contract-intro {
+                                font-size: 12.8px;
+                                line-height: 1.72;
+                                text-indent: 10px;
+                                margin: 0 0 10px 0;
+                                text-align: justify;
+                                word-break: keep-all;
+                                color: #1e293b;
+                            }
+                            .contract-divider {
+                                text-align: center;
+                                margin: 8px 0 10px 0;
+                                position: relative;
+                            }
+                            .contract-divider::before {
+                                content: '';
+                                position: absolute;
+                                top: 50%;
+                                left: 10%;
+                                right: 10%;
+                                border-top: 1px solid #cbd5e1;
+                                z-index: 0;
+                            }
+                            .contract-divider span {
+                                position: relative;
+                                z-index: 1;
+                                background: #ffffff;
+                                padding: 0 14px;
+                                font-size: 13.5px;
+                                font-weight: 700;
+                                color: #0f172a;
+                            }
+                            .contract-list {
+                                list-style: none;
+                                margin: 0;
+                                padding: 0;
+                                font-size: 12.6px;
+                                line-height: 1.66;
+                                word-break: keep-all;
+                            }
+                            .contract-list li {
+                                display: flex;
+                                align-items: flex-start;
+                                gap: 6px;
+                                margin-bottom: 5px;
+                                text-align: justify;
+                            }
+                            .clause-num {
+                                font-weight: 700;
+                                color: #0f172a;
+                                width: 16px;
+                                flex-shrink: 0;
+                            }
+                            .contract-date {
+                                text-align: center;
+                                font-size: 14px;
+                                font-weight: 600;
+                                margin: 14px 0 12px 0;
+                                letter-spacing: 1.5px;
+                                color: #0f172a;
+                            }
+                            .contract-parties {
+                                font-size: 12.6px;
+                                line-height: 1.85;
+                                margin-top: auto;
+                                display: flex;
+                                flex-direction: column;
+                                gap: 8px;
+                            }
+                            .party-card {
+                                border: 1px solid #cbd5e1;
+                                border-radius: 4px;
+                                padding: 7px 11px;
+                                background: #f8fafc;
+                            }
+                            .party-row {
+                                display: flex;
+                                align-items: baseline;
+                                flex-wrap: nowrap;
+                            }
+                            .party-role {
+                                width: 34px;
+                                font-weight: 700;
+                                color: #0f172a;
+                                flex-shrink: 0;
+                            }
+                            .party-subrole {
+                                width: 52px;
+                                font-weight: 700;
+                                color: #1e293b;
+                                flex-shrink: 0;
+                            }
+                            .party-label {
+                                width: 42px;
+                                font-weight: 600;
+                                color: #334155;
+                                flex-shrink: 0;
+                            }
+                            .party-inline-group {
+                                display: inline-flex;
+                                align-items: baseline;
+                                gap: 8px;
+                                flex-wrap: wrap;
+                            }
+                            .party-val-org {
+                                font-weight: 700;
+                                color: #0f172a;
+                            }
+                            .party-val-addr {
+                                color: #1e293b;
+                                font-weight: 500;
+                            }
+                            .party-item {
+                                flex: 1;
+                                color: #1e293b;
+                            }
+                            /* 성명 바로 옆에 (서명/인)이 밀착되도록 인라인 그룹 적용 */
+                            .name-with-seal {
+                                display: inline-flex;
+                                align-items: baseline;
+                                gap: 6px;
+                            }
+                            .fill-line-name {
+                                display: inline-block;
+                                min-width: 96px;
+                                text-align: center;
+                                border-bottom: 1px solid #475569;
+                                padding: 0 8px 1px 8px;
+                                font-weight: 700;
+                                color: #0f172a;
+                            }
+                            .seal-attached {
+                                font-size: 12.2px;
+                                font-weight: 600;
+                                color: #334155;
+                                white-space: nowrap;
+                            }
+                            .fill-line-sm {
+                                display: inline-block;
+                                min-width: 110px;
+                                border-bottom: 1px solid #64748b;
+                                padding: 0 8px 1px 8px;
+                                font-weight: 600;
+                            }
+                            .fill-line-md {
+                                display: inline-block;
+                                min-width: 165px;
+                                border-bottom: 1px solid #64748b;
+                                padding: 0 8px 1px 8px;
+                                font-weight: 600;
+                            }
+                            .fill-line-lg {
+                                display: inline-block;
+                                min-width: 310px;
+                                border-bottom: 1px solid #64748b;
+                                padding: 0 8px 1px 8px;
+                                font-weight: 500;
+                            }
+
+                            /* ===== 3. 해뜨는집 시설 이용 동의서 ===== */
+                            .consent-frame {
+                                padding: 14mm 13mm 12mm 13mm;
+                            }
+                            .consent-header {
+                                margin-bottom: 18px;
+                                padding-bottom: 12px;
+                            }
+                            .consent-title {
+                                font-family: 'Noto Serif KR', 'Batang', 'Malgun Gothic', serif;
+                                font-size: 24px;
+                                font-weight: 700;
+                                letter-spacing: 3px;
+                                margin: 0;
+                                color: #0f172a;
+                            }
+                            .consent-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                font-size: 13.2px;
+                                table-layout: fixed;
+                                border: 1.8px solid #0f172a;
+                            }
+                            .consent-table th,
+                            .consent-table td {
+                                border: 1px solid #475569;
+                                padding: 10px 11px;
+                                vertical-align: middle;
+                                word-break: keep-all;
+                                overflow-wrap: break-word;
+                            }
+                            .consent-table th {
+                                background-color: #f1f5f9;
+                                text-align: center;
+                                font-weight: 700;
+                                color: #0f172a;
+                            }
+                            .consent-table th.group-th {
+                                background-color: #e2e8f0;
+                                letter-spacing: 1px;
+                            }
+                            .applicant-check-cell {
+                                padding-left: 18px !important;
+                            }
+                            .chk-item {
+                                display: inline-block;
+                                margin-right: 38px;
+                                font-weight: 600;
+                                color: #0f172a;
+                            }
+                            .chk-box {
+                                font-size: 15px;
+                                margin-right: 4px;
+                            }
+                            .gender-circle {
+                                display: inline-block;
+                                border: 1.5px solid #0f172a;
+                                border-radius: 50%;
+                                width: 21px;
+                                height: 21px;
+                                line-height: 18px;
+                                text-align: center;
+                                font-weight: 700;
+                            }
+                            .consent-sign-box {
+                                padding: 26px 22px 24px 22px !important;
+                                background: #ffffff;
+                            }
+                            .consent-statement {
+                                text-align: center;
+                                font-size: 16px;
+                                font-weight: 700;
+                                color: #0f172a;
+                                margin-bottom: 20px;
+                                letter-spacing: 0.5px;
+                            }
+                            .consent-date {
+                                text-align: center;
+                                font-size: 15px;
+                                font-weight: 500;
+                                margin-bottom: 26px;
+                                letter-spacing: 1.5px;
+                            }
+                            .consent-sign-rows {
+                                max-width: 420px;
+                                margin: 0 auto 30px auto;
+                            }
+                            .consent-sign-row {
+                                display: flex;
+                                align-items: baseline;
+                                justify-content: center;
+                                gap: 10px;
+                                font-size: 14.5px;
+                                margin-bottom: 14px;
+                            }
+                            .sign-role {
+                                width: 118px;
+                                font-weight: 600;
+                                color: #1e293b;
+                            }
+                            .sign-name-label {
+                                width: 44px;
+                                text-align: right;
+                                color: #334155;
+                            }
+                            .sign-name-val {
+                                flex: 1;
+                                text-align: center;
+                                border-bottom: 1.2px solid #1e293b;
+                                font-weight: 700;
+                                padding: 0 6px 2px 6px;
+                                color: #0f172a;
+                            }
+                            .sign-seal {
+                                width: 68px;
+                                text-align: left;
+                                font-size: 13.5px;
+                                font-weight: 600;
+                                color: #334155;
+                                white-space: nowrap;
+                            }
+                            .consent-recipient {
+                                font-family: 'Noto Serif KR', 'Batang', 'Malgun Gothic', serif;
+                                text-align: left;
+                                font-size: 19px;
+                                font-weight: 700;
+                                letter-spacing: 2.5px;
+                                padding-left: 12px;
+                                color: #0f172a;
+                            }
+                            .consent-notes {
+                                margin-top: 14px;
+                                padding: 10px 12px;
+                                background: #f8fafc;
+                                border: 1px solid #cbd5e1;
+                                border-radius: 4px;
+                                font-size: 11.4px;
+                                line-height: 1.65;
+                                color: #334155;
+                                word-break: keep-all;
+                            }
+                            .consent-notes p {
+                                margin: 0 0 4px 0;
+                            }
+                            .consent-notes p:last-child {
+                                margin-bottom: 0;
+                            }
+
+                            @media print {
+                                @page {
+                                    size: A4 portrait;
+                                    margin: 0;
+                                }
+                                body {
+                                    background: #ffffff;
+                                    -webkit-print-color-adjust: exact;
+                                    print-color-adjust: exact;
+                                }
+                                .form-page {
+                                    margin: 0;
+                                    width: 210mm;
+                                    height: 296mm;
+                                    min-height: 296mm;
+                                    box-shadow: none;
+                                }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        ${pages.join('')}
+                    </body>
+                    </html>
+                `;
+
+                printWindow.document.open();
+                printWindow.document.write(fullHtml);
+                printWindow.document.close();
+
+                setTimeout(() => {
+                    try {
+                        printWindow.focus();
+                        printWindow.print();
+                    } catch (err) {
+                        console.error('서류 양식 인쇄 호출 오류:', err);
+                    }
+                }, 400);
+            }
+
             function handlePrint() {
                 let targetsToPrint = getFilteredApplicants();
                 if (state.selectedIds.size > 0) {
@@ -1502,7 +2820,7 @@ function doPost(e) {
                 }
 
                 if (targetsToPrint.length === 0) {
-                    showToast('인쇄할 대기자 데이터가 없습니다.', 'warning');
+                    showToast('인쇄할 데이터가 없습니다.', 'warning');
                     return;
                 }
 
@@ -1512,11 +2830,20 @@ function doPost(e) {
                     return;
                 }
 
+                const printHeading = state.activeTab === 'admitted'
+                    ? '입소자 명단'
+                    : (state.activeTab === 'all' ? '입소 관리 명단 (전체)' : '입소 대기자 명단');
+                const countLabel = state.activeTab === 'admitted'
+                    ? '입소인원'
+                    : (state.activeTab === 'all' ? '총 인원' : '대기인원');
                 const recipientCount = targetsToPrint.filter((app) => app.targetType === '수급').length;
                 const rowsHtml = targetsToPrint
                     .map((app, index) => {
                         const age = calculateAge(app.birthDate);
                         const ageText = age !== '' ? `<br/>(만 ${age}세)` : '';
+                        const dateCellHtml = app.status === 'admitted' && app.admissionDate
+                            ? `${escapeHtml(app.date || '-')}<br/><span style="font-size:10px;color:#047857;font-weight:bold;">입소 ${escapeHtml(app.admissionDate)}</span>`
+                            : escapeHtml(app.date || '-');
                         const guardianRelation = app.familyRelations
                             ? `${escapeHtml(app.relationship || '-')}<br/><span style="font-size:10px;color:#475569;">(${escapeHtml(app.familyRelations)})</span>`
                             : escapeHtml(app.relationship || '-');
@@ -1527,7 +2854,7 @@ function doPost(e) {
                         return `
                             <tr>
                                 <td class="center">${index + 1}</td>
-                                <td class="center">${escapeHtml(app.date || '-')}</td>
+                                <td class="center">${dateCellHtml}</td>
                                 <td class="center">${escapeHtml(app.receiver || '-')}</td>
                                 <td class="center bold">${escapeHtml(app.name || '-')}</td>
                                 <td class="center">${escapeHtml(app.targetType || '-')}</td>
@@ -1550,7 +2877,7 @@ function doPost(e) {
                     <html lang="ko">
                     <head>
                         <meta charset="UTF-8">
-                        <title>입소 대기자 명단 출력</title>
+                        <title>${printHeading} 출력</title>
                         <style>
                             body { font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif; padding: 0; margin: 0; color: #1e293b; }
                             .header-top { font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #334155; }
@@ -1579,10 +2906,10 @@ function doPost(e) {
                                 <tr>
                                     <td colspan="14" class="title-cell">
                                         <div class="header-top">동광복지재단 해뜨는집</div>
-                                        <h1>입소 대기자 명단</h1>
+                                        <h1>${printHeading}</h1>
                                         <div class="info-bar">
                                             <div class="notice">※ 입소가능 여부 심사 필수, 점수포함.(국민연금관리공단, 관찰 자치단체)</div>
-                                            <div class="meta">출력일: ${new Date().toLocaleDateString('ko-KR')} | 대기인원: ${targetsToPrint.length}명 (수급자 ${recipientCount}명)</div>
+                                            <div class="meta">출력일: ${new Date().toLocaleDateString('ko-KR')} | ${countLabel}: ${targetsToPrint.length}명 (수급자 ${recipientCount}명)</div>
                                         </div>
                                     </td>
                                 </tr>
@@ -1773,6 +3100,17 @@ function doPost(e) {
             // 11. 이벤트 리스너 바인딩
             // =========================================================================
             function bindEvents() {
+                // 탭 전환 버튼 (입소 대기자 / 입소자 / 전체)
+                [el.tabWaiting, el.tabAdmitted, el.tabAll].forEach((tabBtn) => {
+                    tabBtn.addEventListener('click', () => {
+                        const nextTab = tabBtn.getAttribute('data-tab') || 'waiting';
+                        if (state.activeTab === nextTab) return;
+                        state.activeTab = nextTab;
+                        state.selectedIds.clear();
+                        renderAll();
+                    });
+                });
+
                 // 상단 액션 버튼
                 el.btnSheetLoad.addEventListener('click', () => loadFromGoogleSheet(false));
                 el.btnSheetSave.addEventListener('click', () => saveToGoogleSheet({ silent: false, reason: '수동 저장' }));
@@ -1828,13 +3166,38 @@ function doPost(e) {
                     });
                 });
 
-                // 대기자 등록/수정 모달
+                // 대기자/입소자 등록/수정 모달
                 el.btnCloseApplicantModal.addEventListener('click', closeApplicantModal);
                 el.btnCancelApplicant.addEventListener('click', closeApplicantModal);
+                el.fields.status.addEventListener('change', (e) => {
+                    if (e.target.value === 'admitted' && !el.fields.admissionDate.value) {
+                        el.fields.admissionDate.value = getTodayIsoDate();
+                    }
+                });
+                el.btnCopyAddress.addEventListener('click', () => {
+                    const addr = el.fields.address.value.trim();
+                    if (!addr) {
+                        showToast('먼저 대상자 거주지 주소를 입력해 주세요.', 'warning');
+                        return;
+                    }
+                    el.fields.guardianAddress.value = addr;
+                    showToast('보호자 주소에 대상자 주소를 복사했습니다.', 'info');
+                });
                 el.btnPrintIndividual.addEventListener('click', () => {
                     printIndividualApplicant(collectFormRecord());
                 });
+                el.btnOpenFormsFromModal.addEventListener('click', () => {
+                    openFormsModal(collectFormRecord());
+                });
                 el.applicantForm.addEventListener('submit', handleApplicantSubmit);
+
+                // 서류 양식 선택 및 인쇄 모달
+                el.btnCloseFormsModal.addEventListener('click', closeFormsModal);
+                el.btnCancelForms.addEventListener('click', closeFormsModal);
+                el.chkFormsBlankDate.addEventListener('change', (e) => {
+                    el.formsDocDate.disabled = e.target.checked;
+                });
+                el.btnExecutePrintForms.addEventListener('click', printSelectedForms);
 
                 // 검색 필터
                 el.filterDate.addEventListener('input', (e) => {
@@ -1873,14 +3236,42 @@ function doPost(e) {
                     updatePrintButton();
                 });
 
-                // 테이블 이벤트 위임 (개별 인쇄, 삭제, 체크박스, 행 클릭 수정)
+                // 입소 처리 모달
+                el.btnCloseAdmitModal.addEventListener('click', closeAdmitModal);
+                el.btnCancelAdmit.addEventListener('click', closeAdmitModal);
+                el.btnConfirmAdmit.addEventListener('click', confirmAdmitApplicant);
+
+                // 테이블 이벤트 위임 (입소/대기 전환, 개별 인쇄, 서류 양식 인쇄, 삭제, 체크박스, 행 클릭 수정)
                 el.tbody.addEventListener('click', (e) => {
+                    const admitBtn = e.target.closest('.btn-admit-row');
+                    if (admitBtn) {
+                        e.stopPropagation();
+                        openAdmitModal(admitBtn.getAttribute('data-id'));
+                        return;
+                    }
+
+                    const revertBtn = e.target.closest('.btn-revert-waiting');
+                    if (revertBtn) {
+                        e.stopPropagation();
+                        requestRevertToWaiting(revertBtn.getAttribute('data-id'));
+                        return;
+                    }
+
                     const printBtn = e.target.closest('.btn-print-row');
                     if (printBtn) {
                         e.stopPropagation();
                         const id = printBtn.getAttribute('data-id');
                         const target = state.applicants.find((a) => String(a.id) === String(id));
                         if (target) printIndividualApplicant(target);
+                        return;
+                    }
+
+                    const formsBtn = e.target.closest('.btn-forms-row');
+                    if (formsBtn) {
+                        e.stopPropagation();
+                        const id = formsBtn.getAttribute('data-id');
+                        const target = state.applicants.find((a) => String(a.id) === String(id));
+                        if (target) openFormsModal(target);
                         return;
                     }
 
@@ -1943,11 +3334,13 @@ function doPost(e) {
                 });
 
                 // 모달 배경 클릭 시 닫기
-                [el.applicantModal, el.receiversModal, el.confirmModal, el.guideModal].forEach((modal) => {
+                [el.applicantModal, el.formsModal, el.receiversModal, el.confirmModal, el.admitModal, el.guideModal].forEach((modal) => {
                     modal.addEventListener('click', (e) => {
                         if (e.target === modal) {
                             if (modal === el.applicantModal) closeApplicantModal();
+                            else if (modal === el.formsModal) closeFormsModal();
                             else if (modal === el.confirmModal) closeConfirmDialog();
+                            else if (modal === el.admitModal) closeAdmitModal();
                             else {
                                 modal.classList.add('hidden');
                                 modal.classList.remove('flex');
@@ -1960,7 +3353,9 @@ function doPost(e) {
                 document.addEventListener('keydown', (e) => {
                     if (e.key === 'Escape') {
                         closeApplicantModal();
+                        closeFormsModal();
                         closeConfirmDialog();
+                        closeAdmitModal();
                         el.receiversModal.classList.add('hidden');
                         el.receiversModal.classList.remove('flex');
                         el.guideModal.classList.add('hidden');
